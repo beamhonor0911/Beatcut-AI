@@ -1,0 +1,7 @@
+# Kuku's screenplays are confidential: never commit them or outputs that quote them
+data/
+outputs/
+.llm_cache/
+*.zip
+.streamlit/secrets.toml
+__pycache__/
