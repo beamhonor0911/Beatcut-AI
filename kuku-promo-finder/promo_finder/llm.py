@@ -29,7 +29,7 @@ class CacheMiss(RuntimeError):
 
 class LLM:
     def __init__(self, preset="gemini", model=None, temperature=0.2, min_interval=4.0, api_key=None,
-                 cache_only=False):
+                 cache_only=False, cache_dir=None):
         style, base_url, default_model, key_env = PRESETS[preset]
         self.preset, self.style, self.base_url = preset, style, base_url
         self.model = model or os.environ.get("LLM_MODEL") or default_model
@@ -42,7 +42,8 @@ class LLM:
         self.min_interval = min_interval      # seconds between calls (free-tier rate limits)
         self._last = 0.0
         self.stats = {"calls": 0, "cache_hits": 0, "in_tokens": 0, "out_tokens": 0}
-        CACHE_DIR.mkdir(exist_ok=True)
+        self.cache_dir = Path(cache_dir) if cache_dir else CACHE_DIR
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     @property
     def name(self):
@@ -60,7 +61,7 @@ class LLM:
 
     def text(self, system: str, user: str, tag: str = "") -> str:
         key = hashlib.sha256(json.dumps([self.name, self.temperature, system, user]).encode()).hexdigest()[:24]
-        path = CACHE_DIR / f"{tag}-{key}.json" if tag else CACHE_DIR / f"{key}.json"
+        path = self.cache_dir / (f"{tag}-{key}.json" if tag else f"{key}.json")
         if path.exists():
             self.stats["cache_hits"] += 1
             return json.loads(path.read_text(encoding="utf-8"))["response"]

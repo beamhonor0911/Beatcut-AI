@@ -31,9 +31,17 @@ def episode_filter(spec):
 
 
 def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, progress=print, api_key=None,
-        cache_only=False):
+        cache_only=False, cache_dir=None):
     folder, show = load_input(input_path)
     eps = parse_show(folder)
+    if Path(input_path).suffix.lower() == ".zip":      # scripts are now in memory: delete the unpacked copy
+        import shutil
+        tmp_root = Path(tempfile.gettempdir())
+        top = folder
+        while top.parent != tmp_root and top.parent != top:
+            top = top.parent
+        if top.parent == tmp_root:
+            shutil.rmtree(top, ignore_errors=True)
     keep = episode_filter(episodes)
     if keep:
         eps = [e for e in eps if e.number in keep]
@@ -47,7 +55,7 @@ def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, pro
     llm = None
     if model != "rules":
         from promo_finder.llm import LLM
-        llm = LLM(model, api_key=api_key, cache_only=cache_only)
+        llm = LLM(model, api_key=api_key, cache_only=cache_only, cache_dir=cache_dir)
         if cache_only:
             progress("Cache-only mode: using saved model replies, no API calls")
 

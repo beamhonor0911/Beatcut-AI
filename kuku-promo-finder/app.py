@@ -1,7 +1,7 @@
 """
 Promo Finder web app.   Run locally:  streamlit run app.py
 """
-import csv, io, json, os, tempfile
+import csv, io, json, os, shutil, tempfile, zipfile
 from pathlib import Path
 import streamlit as st
 
@@ -12,6 +12,17 @@ from promo_finder.parser import parse_show
 from promo_finder.llm import PRESETS
 
 st.set_page_config(page_title="Promo Finder", page_icon="🎬", layout="wide")
+
+
+def parse_show_from_zip(data: bytes):
+    """Unpack to a temp folder, parse, delete the folder straight away."""
+    tmp = Path(tempfile.mkdtemp(prefix="promo_view_"))
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            z.extractall(tmp)
+        return parse_show(tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 st.title("Promo Finder")
 st.caption("Upload a microdrama's screenplays. Get ranked 20-60s promo clips with exact timestamps, "
            "a hook, a cliffhanger and a reason for each.")
@@ -32,21 +43,33 @@ with st.sidebar:
     episodes = st.text_input("Episodes", placeholder="all, or e.g. 1-10")
     stitch = st.checkbox("Also build multi-episode promos", value=True, disabled=model == "rules")
 
+st.info("Privacy: uploaded scripts are processed in a temporary folder that is deleted when the run ends. "
+        "Nothing is stored on the server or in the code repository. With an AI model selected, script text "
+        "is sent to that model provider for processing.")
 upload = st.file_uploader("Show screenplays (.zip of episode .txt files)", type="zip")
 go = st.button("Find promos", type="primary", disabled=upload is None)
 
 if go and upload:
-    tmp = Path(tempfile.mkdtemp()) / "show.zip"
-    tmp.write_bytes(upload.getvalue())
+    # Privacy: the scripts, model replies and outputs live in one throwaway folder that is deleted
+    # as soon as the run ends. Results are kept only in this browser session's memory.
+    work = Path(tempfile.mkdtemp(prefix="promo_"))
     box = st.status("Running...", expanded=True)
     try:
-        ranked, summary, out = run(tmp, model, episodes.strip() or None, out_dir=tempfile.mkdtemp(),
-                                   stitch=stitch, progress=box.write, api_key=key or None)
+        zpath = work / "show.zip"
+        zpath.write_bytes(upload.getvalue())
+        ranked, summary, out = run(zpath, model, episodes.strip() or None, out_dir=work / "out",
+                                   stitch=stitch, progress=box.write, api_key=key or None,
+                                   cache_dir=work / "cache")
+        brief = (Path(out) / "editor_brief.md").read_text(encoding="utf-8")
+        eps = {e.number: e for e in parse_show_from_zip(upload.getvalue())}
+        viewer = {p["id"]: clip_text_for_viewer(p, eps) for p in ranked}
         box.update(label=f"Found {len(ranked)} promos", state="complete", expanded=False)
-        st.session_state.update(ranked=ranked, summary=summary, out=str(out), zip=str(tmp), decisions={})
+        st.session_state.update(ranked=ranked, summary=summary, brief=brief, viewer=viewer, decisions={})
     except Exception as e:
         box.update(label="Run failed", state="error")
         st.error(f"{e}")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 if "ranked" in st.session_state:
     ranked, summary = st.session_state.ranked, st.session_state.summary
@@ -57,7 +80,7 @@ if "ranked" in st.session_state:
     c[3].metric("Duplicates removed", summary["duplicates_dropped"])
     c[4].metric("Model calls", summary["llm_stats"].get("calls", 0))
 
-    brief_path = Path(st.session_state.out) / "editor_brief.md"
+    brief_text = st.session_state.get("brief", "")
     batch = [p for p in ranked if p.get("launch_slot")]
     st.subheader("Launch batch: post these first")
     st.caption("Highest business score with variety: max 2 ads per story angle, 1 per episode.")
@@ -72,8 +95,7 @@ if "ranked" in st.session_state:
         st.caption(f"Manual promo hunt for this show: about {eff['manual_editor_min']} min. "
                    f"Reviewing the launch batch: about {eff['tool_review_min']} min.")
     with st.expander("Editor brief"):
-        if brief_path.exists():
-            st.markdown(brief_path.read_text(encoding="utf-8"))
+        st.markdown(brief_text)
     st.subheader("All promos")
     rows = []
     for p in ranked:
@@ -113,12 +135,7 @@ if "ranked" in st.session_state:
         st.write({k: j.get(k) for k in ("hook_score", "cliffhanger_score", "standalone_score",
                                          "resolved_inside", "verdict", "confusing")})
     with st.expander("What a viewer sees in this clip"):
-        folder = Path(st.session_state.zip)
-        import zipfile
-        tmpdir = Path(tempfile.mkdtemp())
-        zipfile.ZipFile(folder).extractall(tmpdir)
-        eps = {e.number: e for e in parse_show(tmpdir)}
-        st.text(clip_text_for_viewer(p, eps))
+        st.text(st.session_state.get("viewer", {}).get(p["id"], ""))
 
     buf = io.StringIO()
     w = csv.writer(buf)
@@ -127,9 +144,8 @@ if "ranked" in st.session_state:
         w.writerow([r["rank"], r["id"], r["clip"], p["duration"], r["hook"], r["cliffhanger"], p.get("why", ""),
                     p["score"], st.session_state.decisions.get(p["id"], "")])
     d1, d2, d3 = st.columns(3)
-    if brief_path.exists():
-        d3.download_button("Download editor brief (.md)", brief_path.read_text(encoding="utf-8"),
-                           "editor_brief.md", "text/markdown")
+    if brief_text:
+        d3.download_button("Download editor brief (.md)", brief_text, "editor_brief.md", "text/markdown")
     d1.download_button("Download promos (CSV)", buf.getvalue(), "promos_ranked.csv", "text/csv")
     d2.download_button("Download full results (JSON)", json.dumps({"summary": summary, "promos": ranked}, indent=1),
                        "promos_ranked.json", "application/json")
