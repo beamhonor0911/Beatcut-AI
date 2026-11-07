@@ -109,8 +109,15 @@ if "ranked" in st.session_state:
     c[0].metric("Episodes", summary["episodes"])
     c[1].metric("Promos ranked", summary["ranked"])
     c[2].metric("Failed rule checks", summary["failed_checks"])
-    c[3].metric("Duplicates removed", summary["duplicates_dropped"])
-    c[4].metric("Model calls", summary["llm_stats"].get("calls", 0))
+    c[3].metric("Model calls", summary["llm_stats"].get("calls", 0))
+    eff = summary.get("effort_and_cost", {})
+    tok = eff.get("tokens_in", 0) + eff.get("tokens_out", 0)
+    c[4].metric("Tokens used", f"{tok:,}" if tok else "0",
+                help=(f"{eff.get('tokens_in', 0):,} in / {eff.get('tokens_out', 0):,} out"
+                      f" ({'measured' if eff.get('tokens_measured') else 'estimated'}). "
+                      f"About {eff.get('tokens_in_per_episode', 0):,} in / {eff.get('tokens_out_per_episode', 0):,} "
+                      "out per episode." + (f" Cost: ${eff['cost_usd']}." if eff.get('cost_usd') else
+                                            " Free tier: set prices in business.py CONFIG for a cost.")))
 
     brief_text = st.session_state.get("brief", "")
     batch = [p for p in ranked if p.get("launch_slot")]
@@ -181,6 +188,17 @@ if "ranked" in st.session_state:
     for r, p in zip(rows, ranked):
         w.writerow([r["rank"], r["id"], r["clip"], p["duration"], r["hook"], r["cliffhanger"], p.get("why", ""),
                     p["score"], st.session_state.decisions.get(p["id"], "")])
+    approved = [p for p in ranked if st.session_state.decisions.get(p["id"]) == "approved"]
+    gold = io.StringIO()
+    gw = csv.writer(gold)
+    gw.writerow(["episode", "start", "end", "note"])
+    for p in approved:
+        for seg in p["segments"]:        # one row per segment, same format as gold_TEMPLATE.csv
+            gw.writerow([seg["episode"], seg["start_ts"], seg["end_ts"], f"{p['id']}: {p.get('hook', '')[:60]}"])
+    st.download_button(f"Download approved promos as gold.csv ({len(approved)} approved)", gold.getvalue(),
+                       "gold.csv", "text/csv", disabled=not approved,
+                       help="Editor-approved promos in the evaluation format. Feed it to evaluate.py to "
+                            "measure how well later runs or other models match the editor's choices.")
     d1, d2, d3 = st.columns(3)
     if brief_text:
         d3.download_button("Download editor brief (.md)", brief_text, "editor_brief.md", "text/markdown")

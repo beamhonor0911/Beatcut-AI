@@ -106,6 +106,12 @@ class LLM:
             self._last = time.time()
             try:
                 return self._call(system, user)
+            except (requests.Timeout, requests.ConnectionError) as e:
+                # network hiccup or slow model: wait and retry (2s, 4s, 8s, 16s)
+                if attempt < tries - 1:
+                    time.sleep(2 ** (attempt + 1))
+                    continue
+                raise RuntimeError(f"{self.name}: no response after {tries} tries ({type(e).__name__})") from e
             except requests.HTTPError as e:
                 code = e.response.status_code if e.response is not None else 0
                 if code in (429, 500, 502, 503, 529) and attempt < tries - 1:
