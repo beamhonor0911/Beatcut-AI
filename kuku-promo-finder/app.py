@@ -27,21 +27,52 @@ st.title("Promo Finder")
 st.caption("Upload a microdrama's screenplays. Get ranked 20-60s promo clips with exact timestamps, "
            "a hook, a cliffhanger and a reason for each.")
 
+LABELS = {"rules": "rules (keyword baseline, no key)", "gemini": "gemini", "groq": "groq",
+          "openrouter": "openrouter", "openai": "openai", "anthropic": "anthropic (Claude)",
+          "ollama": "ollama (local only)", "custom": "custom (any OpenAI-compatible API)"}
+
+
+def secret(name):
+    try:
+        return st.secrets.get(name, "") if name else ""
+    except Exception:
+        return ""
+
+
 with st.sidebar:
     st.header("Settings")
-    model = st.selectbox("Model", ["rules"] + list(PRESETS),
-                         help="'rules' is a keyword baseline that needs no API key.")
-    key = ""
+    model = st.selectbox("Model", ["rules"] + list(PRESETS), format_func=lambda m: LABELS.get(m, m),
+                         help="'rules' is a keyword baseline that needs no API key. Every other option is an AI model.")
+    key, model_name, base_url = "", "", ""
     if model != "rules":
-        env = PRESETS[model][3]
-        try:
-            default = st.secrets.get(env, "") if env else ""
-        except Exception:
-            default = ""
-        key = st.text_input(f"{env}", value="", type="password",
-                            help="Stays in this session only. Free keys: Google AI Studio or Groq.") or default
+        _, default_url, default_model, env = PRESETS[model]
+        if model == "custom":
+            base_url = st.text_input("Base URL", placeholder="https://api.example.com/v1",
+                                     help="Any OpenAI-compatible endpoint. A full .../chat/completions URL also works.")
+        model_name = st.text_input("Model name (optional)" if model != "custom" else "Model name",
+                                   placeholder=os.environ.get("LLM_MODEL") or default_model or "e.g. gpt-4.1",
+                                   help="Leave empty to use the default shown. Type any model your key can use "
+                                        "to swap models without changing code.")
+        typed = st.text_input(f"API key ({env})", value="", type="password",
+                              help="Used for this session only, never stored. Leave empty to use the app's saved key, if any.")
+        key = typed or secret(env)
+        st.caption(("Using your key" if typed else ("Using the app's saved key" if key else "No key set")) +
+                   f" · model: {model_name or os.environ.get('LLM_MODEL') or default_model or '(enter one)'}")
     episodes = st.text_input("Episodes", placeholder="all, or e.g. 1-10")
     stitch = st.checkbox("Also build multi-episode promos", value=True, disabled=model == "rules")
+
+with st.expander("How to use", expanded="ranked" not in st.session_state):
+    st.markdown(
+        "1. **Upload** a .zip of the show's episode screenplays (.txt files, any folder layout).\n"
+        "2. **Pick a model.** `rules` is an instant keyword baseline with no AI. An AI model gives the real "
+        "results: it picks moments, a separate blind judge scores them as a stranger would, and code checks "
+        "every timestamp and rule.\n"
+        "3. **Start small:** Episodes `1-5` takes about 1-3 minutes on free tiers. A full show takes much "
+        "longer; keep the page open while it runs.\n"
+        "4. **Read the launch batch first**: 6 varied ads to post in launch week. Open the editor brief for "
+        "backups, weak spots and time saved. Approve or reject promos, then download.\n\n"
+        "**Swap the model** with the Model dropdown and *Model name* box, or use *custom* for any "
+        "OpenAI-compatible API with its base URL and key.")
 
 st.info("Privacy: uploaded scripts are processed in a temporary folder that is deleted when the run ends. "
         "Nothing is stored on the server or in the code repository. With an AI model selected, script text "
@@ -59,7 +90,8 @@ if go and upload:
         zpath.write_bytes(upload.getvalue())
         ranked, summary, out = run(zpath, model, episodes.strip() or None, out_dir=work / "out",
                                    stitch=stitch, progress=box.write, api_key=key or None,
-                                   cache_dir=work / "cache")
+                                   cache_dir=work / "cache", model_name=model_name.strip() or None,
+                                   base_url=base_url.strip() or None)
         brief = (Path(out) / "editor_brief.md").read_text(encoding="utf-8")
         eps = {e.number: e for e in parse_show_from_zip(upload.getvalue())}
         viewer = {p["id"]: clip_text_for_viewer(p, eps) for p in ranked}
@@ -133,7 +165,13 @@ if "ranked" in st.session_state:
     with right:
         st.markdown("**Stranger-test scores**")
         st.write({k: j.get(k) for k in ("hook_score", "cliffhanger_score", "standalone_score",
-                                         "resolved_inside", "verdict", "confusing")})
+                                         "resolved_inside", "angle", "spoiler_risk", "ad_angle",
+                                         "verdict", "confusing")})
+        st.caption(f"Scored by: {p.get('judged_by', '?')}"
+                   + (f" · Picked by: {p['proposed_by']}" if p.get("proposed_by") else ""))
+        flags = __import__("promo_finder.business", fromlist=["x"]).needs_human_check(p)
+        if flags:
+            st.warning("Check before posting: " + "; ".join(flags))
     with st.expander("What a viewer sees in this clip"):
         st.text(st.session_state.get("viewer", {}).get(p["id"], ""))
 

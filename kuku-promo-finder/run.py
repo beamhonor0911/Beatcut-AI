@@ -31,7 +31,7 @@ def episode_filter(spec):
 
 
 def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, progress=print, api_key=None,
-        cache_only=False, cache_dir=None):
+        cache_only=False, cache_dir=None, model_name=None, base_url=None):
     folder, show = load_input(input_path)
     eps = parse_show(folder)
     if Path(input_path).suffix.lower() == ".zip":      # scripts are now in memory: delete the unpacked copy
@@ -55,7 +55,8 @@ def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, pro
     llm = None
     if model != "rules":
         from promo_finder.llm import LLM
-        llm = LLM(model, api_key=api_key, cache_only=cache_only, cache_dir=cache_dir)
+        llm = LLM(model, model=model_name or None, api_key=api_key, cache_only=cache_only,
+                  cache_dir=cache_dir, base_url=base_url or None)
         if cache_only:
             progress("Cache-only mode: using saved model replies, no API calls")
 
@@ -71,6 +72,16 @@ def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, pro
                 continue
         else:
             built = pipeline.propose_rules(ep, lookup, eps_by_num)
+        if llm and not any(not p["problems"] for p in built):
+            # AI found nothing usable here: fall back to the keyword picker for one clip.
+            # It still goes through the AI judge, and it is flagged for a human check.
+            fb = pipeline.propose_rules(ep, lookup, eps_by_num, per_episode=1)
+            for p in fb:
+                p["proposed_by"] = "keyword fallback (AI found no valid promo)"
+            if fb:
+                log.append({"episode": ep.number, "step": "fallback", "added": len(fb)})
+                progress(f"  Ep {ep.number:02d}: AI found no valid promo, added 1 keyword pick for the AI judge to score")
+            built += fb
         candidates += built
         progress(f"  Ep {ep.number:02d}: {sum(not p['problems'] for p in built)} valid / {len(built)} proposed")
 
@@ -140,10 +151,12 @@ def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, pro
     from promo_finder.parser import compact_transcript
     est_in = sum(len(compact_transcript(e)) for e in eps) / 4 * 1.4 + sum(p["duration"] for p in valid) * 12
     effort = business.effort_and_cost(eps, summary["llm_stats"], {"in": est_in if llm else 0,
-                                                                  "out": len(candidates) * 250 if llm else 0})
+                                                                  "out": len(candidates) * 250 if llm else 0},
+                                      batch_size=len(batch))
     summary["effort_and_cost"] = effort
     summary["launch_batch"] = [p["id"] for p in batch]
     summary["auto_trimmed"] = sum(1 for p in valid if p.get("auto_trimmed"))
+    summary["keyword_fallbacks"] = sum(1 for p in valid if p.get("proposed_by"))
     summary["business_config"] = business.CONFIG
     (out / "run_log.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     brief = business.editor_brief(show, summary["model"], batch, ranked, rejected, summary, effort)
@@ -161,14 +174,18 @@ if __name__ == "__main__":
             pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, help="folder of episode .txt files, or a .zip")
-    ap.add_argument("--model", default="rules", help="rules | gemini | groq | openrouter | openai | anthropic | ollama")
+    ap.add_argument("--model", default="rules",
+                    help="rules | gemini | groq | openrouter | openai | anthropic | ollama | custom")
+    ap.add_argument("--model-name", help="override the provider's default model, e.g. openai/gpt-oss-20b")
+    ap.add_argument("--base-url", help="for --model custom: any OpenAI-compatible base URL")
     ap.add_argument("--episodes", help="e.g. 1-10 (default: all)")
     ap.add_argument("--out")
     ap.add_argument("--no-stitch", action="store_true")
     ap.add_argument("--cache-only", action="store_true",
                     help="no API calls: rebuild results from saved model replies (e.g. after quota runs out)")
     a = ap.parse_args()
-    ranked, summary, out = run(a.input, a.model, a.episodes, a.out, not a.no_stitch, cache_only=a.cache_only)
+    ranked, summary, out = run(a.input, a.model, a.episodes, a.out, not a.no_stitch, cache_only=a.cache_only,
+                               model_name=a.model_name, base_url=a.base_url)
     print(f"\nLaunch batch ({len(summary['launch_batch'])} ads, varied angles): see {out / 'editor_brief.md'}")
     print("\nTop 10:")
     for p in ranked[:10]:

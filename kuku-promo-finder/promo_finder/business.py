@@ -105,6 +105,8 @@ def needs_human_check(p):
         flags.append("scored by keyword fallback, not the AI judge")
     if p.get("stitched_from"):
         flags.append("joined from several clips: check the cuts flow")
+    if p.get("proposed_by"):
+        flags.append("picked by keyword fallback because the AI found no valid promo in this episode")
     if p.get("auto_trimmed"):
         flags.append("middle cut out automatically: check it still makes sense")
     if str(j.get("spoiler_risk", "")).lower() == "high":
@@ -114,14 +116,17 @@ def needs_human_check(p):
     return flags
 
 
-def effort_and_cost(episodes, llm_stats, est_tokens):
+def effort_and_cost(episodes, llm_stats, est_tokens, batch_size=None):
     runtime_min = sum(e.duration for e in episodes) / 60
     manual = runtime_min * CONFIG["manual_minutes_per_runtime_minute"]
-    review = CONFIG["launch_batch_size"] * CONFIG["review_minutes_per_promo"]
+    n = CONFIG["launch_batch_size"] if batch_size is None else batch_size
+    review = n * CONFIG["review_minutes_per_promo"]
     tin = llm_stats.get("in_tokens") or est_tokens["in"]
     tout = llm_stats.get("out_tokens") or est_tokens["out"]
     cost = tin / 1e6 * CONFIG["price_in_per_m"] + tout / 1e6 * CONFIG["price_out_per_m"]
+    n_eps = max(1, len(episodes))
     return {"show_runtime_min": round(runtime_min, 1), "manual_editor_min": round(manual),
+            "tokens_in_per_episode": int(tin / n_eps), "tokens_out_per_episode": int(tout / n_eps),
             "tool_review_min": round(review), "tokens_in": int(tin), "tokens_out": int(tout),
             "tokens_measured": bool(llm_stats.get("in_tokens")), "cost_usd": round(cost, 3)}
 
@@ -161,9 +166,13 @@ def editor_brief(show, model_name, batch, ranked, rejected, summary, effort):
           "", "## Effort and cost", "",
           f"- Show runtime: {effort['show_runtime_min']} min. Manual promo hunt (assumed "
           f"{CONFIG['manual_minutes_per_runtime_minute']:.0f} min per runtime minute): about {effort['manual_editor_min']} min.",
-          f"- With this tool: about {effort['tool_review_min']} min to review the launch batch.",
+          f"- With this tool: about {effort['tool_review_min']} min to review the launch batch "
+          f"({len(batch)} promos at {CONFIG['review_minutes_per_promo']:.0f} min each).",
           f"- Model tokens: {effort['tokens_in']:,} in / {effort['tokens_out']:,} out "
           f"({'measured' if effort['tokens_measured'] else 'estimated'}). "
           + (f"Cost: ${effort['cost_usd']}." if effort['cost_usd'] else "Cost: free tier (set prices in CONFIG to estimate paid cost)."),
+          f"- Per episode: about {effort['tokens_in_per_episode']:,} tokens in / {effort['tokens_out_per_episode']:,} out, "
+          f"so a 50-episode show needs about {effort['tokens_in_per_episode'] * 50:,} in / "
+          f"{effort['tokens_out_per_episode'] * 50:,} out.",
           "", "All assumptions (weights, free episodes, effort) are in promo_finder/business.py CONFIG."]
     return "\n".join(L)

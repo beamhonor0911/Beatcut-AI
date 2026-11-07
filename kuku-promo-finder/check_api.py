@@ -26,6 +26,10 @@ def size_rank(name):
 
 preset = sys.argv[1] if len(sys.argv) > 1 else "gemini"
 style, base_url, default_model, key_env = PRESETS[preset]
+if preset == "custom":
+    base_url = os.environ.get("CUSTOM_BASE_URL", "").rstrip("/")
+    if not base_url:
+        sys.exit('Set the endpoint first:  $env:CUSTOM_BASE_URL = "https://api.example.com/v1"')
 
 print(f"1. Code file in use : {llm_module.__file__}")
 print(f"   Default model    : {default_model}")

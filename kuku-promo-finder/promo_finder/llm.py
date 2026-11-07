@@ -18,6 +18,8 @@ PRESETS = {
     "openai":     ("openai", "https://api.openai.com/v1", "gpt-4o-mini", "OPENAI_API_KEY"),
     "ollama":     ("openai", "http://localhost:11434/v1", "llama3.1", ""),
     "anthropic":  ("anthropic", "https://api.anthropic.com/v1", "claude-sonnet-4-5", "ANTHROPIC_API_KEY"),
+    # Any OpenAI-compatible API (e.g. one Kuku provides): give the base URL and model name at run time
+    "custom":     ("openai", "", "", "CUSTOM_API_KEY"),
 }
 
 CACHE_DIR = Path(os.environ.get("PROMO_CACHE", ".llm_cache"))
@@ -29,10 +31,16 @@ class CacheMiss(RuntimeError):
 
 class LLM:
     def __init__(self, preset="gemini", model=None, temperature=0.2, min_interval=4.0, api_key=None,
-                 cache_only=False, cache_dir=None):
-        style, base_url, default_model, key_env = PRESETS[preset]
-        self.preset, self.style, self.base_url = preset, style, base_url
-        self.model = model or os.environ.get("LLM_MODEL") or default_model
+                 cache_only=False, cache_dir=None, base_url=None):
+        style, default_url, default_model, key_env = PRESETS[preset]
+        url = (base_url or (os.environ.get("CUSTOM_BASE_URL", "") if preset == "custom" else "") or default_url).strip().rstrip("/")
+        for suffix in ("/chat/completions", "/messages"):     # tolerate a pasted full endpoint URL
+            if url.endswith(suffix):
+                url = url[: -len(suffix)]
+        self.preset, self.style, self.base_url = preset, style, url.rstrip("/")
+        self.model = (model or os.environ.get("LLM_MODEL") or default_model).strip()
+        if not self.base_url or not self.model:
+            raise RuntimeError("A custom model needs a base URL (e.g. https://api.example.com/v1) and a model name.")
         # strip() removes stray spaces/newlines from copy-pasted keys
         self.key = (api_key or (os.environ.get(key_env, "") if key_env else "")).strip().strip('"').strip("'").strip()
         self.cache_only = cache_only
