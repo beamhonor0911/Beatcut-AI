@@ -19,8 +19,61 @@ An LLM-powered Streamlit application built to extract, score, and rank promotion
 
 ```text
 KuKu_Fm/
-├── app.py                  # Main Streamlit application entry point (update if named differently)
-├── requirements.txt        # Python dependencies
+├── app.py                   # Main Streamlit application entry point
+├── requirements.txt         # Python dependencies
 ├── .streamlit/
-│   └── secrets.toml.example# Template for local/Streamlit Cloud secrets (do not commit real secrets)
+│   └── secrets.toml.example # Template for local/Streamlit Cloud secrets
 └── README.md
+```
+
+## Setup & Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone [https://github.com/beamhonor0911/KuKu_Fm.git](https://github.com/beamhonor0911/KuKu_Fm.git)
+cd KuKu_Fm
+```
+
+### 2. Create a Virtual Environment & Install Dependencies
+
+```bash
+python -m venv .venv
+
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+### 3. Configure Secrets & Environment Variables
+
+Create a `.streamlit/secrets.toml` file (or set environment variables) with your required API keys and app access credentials:
+
+```toml
+GEMINI_API_KEY = "your_gemini_api_key_here"
+GROQ_API_KEY = "your_groq_api_key_here"
+APP_PASSWORD = "your_access_password_here"
+```
+
+> **Security Note:** Never commit `.streamlit/secrets.toml` or `.env` files containing live API keys or passwords to GitHub.
+
+### 4. Run the Application
+
+```bash
+streamlit run app.py
+```
+
+## Deployment (Streamlit Cloud)
+
+1. Push your code to GitHub (`beamhonor0911/KuKu_Fm`).
+2. Connect the repository in **Streamlit Community Cloud** and set the main file path (e.g., `app.py`).
+3. Add your API keys and configuration values under **App settings → Secrets**.
+4. Deploy and verify the live app URL.
+
+## Author
+
+**Anshuman Sharma** — [GitHub (@beamhonor0911)](https://github.com/beamhonor0911)
