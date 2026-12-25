@@ -1,8 +1,8 @@
-# Promo.Finder
+# Beatcut-AI
 
 Finds, validates, improves, and exports 20-to-60 second promo clips from microdrama screenplays. **The LLM picks beat IDs; deterministic Python code owns every timestamp.**
 
-[![CI](https://github.com/beamhonor0911/KuKu_Fm/actions/workflows/ci.yml/badge.svg)](https://github.com/beamhonor0911/KuKu_Fm/actions/workflows/ci.yml)
+[![CI](https://github.com/beamhonor0911/Beatcut-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/beamhonor0911/Beatcut-AI/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Coverage](https://img.shields.io/badge/core%20coverage-72%25-success)
 [![Live Demo](https://img.shields.io/badge/demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://kuku-promo-finder-eval.streamlit.app/)
