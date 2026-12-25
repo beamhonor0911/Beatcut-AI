@@ -41,3 +41,6 @@ exclude = ["src/promo_finder/ui/"]
 [tool.pytest.ini_options]
 addopts = "-q --cov=promo_finder --cov-report=term-missing"
 markers = ["live: calls a real provider; skipped in CI"]
+
+[tool.coverage.run]
+omit = ["src/promo_finder/ui/**"]

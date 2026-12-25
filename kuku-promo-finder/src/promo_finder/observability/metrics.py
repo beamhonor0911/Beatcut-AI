@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import shutil
 import subprocess
 from typing import Any
 
@@ -86,8 +87,11 @@ def aggregate_run_metrics(
 
 def current_git_sha() -> str:
     try:
-        out = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"],
+        git_bin = shutil.which("git")
+        if not git_bin:
+            return "unknown"
+        out = subprocess.check_output(  # noqa: S603
+            [git_bin, "rev-parse", "--short", "HEAD"],
             stderr=subprocess.DEVNULL,
             text=True,
         )

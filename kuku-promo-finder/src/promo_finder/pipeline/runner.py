@@ -366,7 +366,7 @@ def run_pipeline(
 
     # Rank + launch batch
     for p in valid_promos:
-        sc, _ = business_score(p, len(eps))
+        sc = business_score(p, len(eps))
         p["score"] = sc
     valid_promos.sort(key=lambda x: x["score"], reverse=True)
     launch_batch = select_launch_batch(valid_promos)
