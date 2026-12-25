@@ -99,6 +99,69 @@ uv run python -m promo_finder.eval compare evals/baseline.json evals/reports/lat
 
 ---
 
+### CLI Usage & Swapping Models
+
+```bash
+cd kuku-promo-finder
+
+# 1. Free keyword baseline (no API key needed)
+uv run python run.py --input samples/synthetic_show --model rules
+
+# 2. Free Gemini key (Google AI Studio)
+export GEMINI_API_KEY="your-key"
+uv run python run.py --input path/to/show.zip --model gemini
+
+# 3. Quick run on a subset of episodes
+export GROQ_API_KEY="your-key"
+uv run python run.py --input path/to/show.zip --model groq --episodes 1-5
+```
+
+CLI runs write `promos_ranked.csv`, `promos_ranked.json`, `rejected_and_duplicates.json`, `editor_brief.md`, and `run_log.json` to `outputs/<show>_<model>_<time>/` (git-ignored).
+
+- **Swap provider:** `--model gemini | groq | openrouter | openai | ollama | custom`
+- **Override model name:** set `LLM_MODEL=<name>` (or configure `PROVIDER_URLS` / `DEFAULT_MODEL_CHAIN` in `src/promo_finder/config.py`)
+
+### Expected Screenplay Format
+
+Drop a folder or `.zip` of episode `.txt` files matching this structure (see `samples/synthetic_show/E01.txt` for a complete example):
+
+```text
+EPISODE NUMBER: Episode 1
+EPISODE LOGLINE: One-sentence episode summary.
+CONTINUITY NOTES: Optional context.
+
+SCENE 1 — INT. LOCATION — NIGHT
+
+**SOUND FX:**
+Start: (00:00.00) | End: (00:01.80)
+A microphone shriek cuts through polite applause.
+
+**MAYA (Calm, Sharp):**
+Start: (00:04.20) | End: (00:09.10)
+"Forty million dollars vanished from the pension fund Tuesday night."
+```
+
+### Check Quality Against Hand-Picked Labels (`gold.csv`)
+
+1. Copy `kuku-promo-finder/gold_TEMPLATE.csv` to `gold.csv` and label promos for a few episodes.
+2. Compare runs:
+   ```bash
+   uv run python evaluate.py gold.csv outputs/<run1> outputs/<run2>
+   ```
+   Reports recall, precision, and hits in the top 5 / 10 / 20 for each run.
+
+### Deploy Your Own Copy (Streamlit Community Cloud)
+
+1. Push/fork `Beatcut-AI` (`.gitignore` already blocks screenplays, `outputs/`, `.llm_cache/`, and secrets).
+2. On [share.streamlit.io](https://share.streamlit.io), select:
+   - **Repository:** `beamhonor0911/Beatcut-AI` (or your fork)
+   - **Branch:** `main`
+   - **Main file path:** `kuku-promo-finder/app.py`
+   - **Python version:** `3.11`
+3. Add `GROQ_API_KEY`, `GEMINI_API_KEY`, and `APP_PASSWORD` under **App settings → Secrets** (or leave blank to run in synthetic-sample + BYOK mode).
+
+---
+
 ## Configuration (`src/promo_finder/config.py`)
 
 | Env Var | Default | Purpose |
