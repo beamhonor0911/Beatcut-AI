@@ -16,7 +16,7 @@ Design System Palette:
 """
 import html
 import json
-from promo_finder.parser import fmt
+from promo_finder.ingest.parser import fmt
 
 HOOK_SECONDS = 3.0
 

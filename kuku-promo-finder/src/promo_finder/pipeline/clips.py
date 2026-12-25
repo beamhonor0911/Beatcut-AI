@@ -5,7 +5,7 @@ Cut rule: a cut must land on an existing camera-shot boundary and never in the
 middle of a spoken line. That's how an editor would cut, and it means the
 timestamps we output always exist in the screenplay.
 """
-from .parser import fmt
+from ..ingest.parser import fmt
 
 MIN_PROMO, MAX_PROMO = 20.0, 60.0
 HOOK_WINDOW = 3.0          # hook must start within the first 3 seconds

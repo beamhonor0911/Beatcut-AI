@@ -6,8 +6,8 @@ What code does:     parse, own every timestamp, snap cuts, enforce 20-60s / hook
                     dedupe, rank with a visible formula.
 """
 import re
-from . import prompts
-from .parser import fmt, compact_transcript
+from ..prompts import legacy as prompts
+from ..ingest.parser import fmt, compact_transcript
 from .clips import make_segment, check_promo, duration, overlap_ratio, segment_beats
 
 # --------------------------------------------------------------------------- rules baseline
@@ -77,7 +77,7 @@ def judge_rules(promo, lookup, eps_by_num):
     hook = max([s[b.id][0] for b in beats if b.start <= first["start"] + 3] or [0])
     cliff = max([s[b.id][1] for b in beats if b.end >= last["end"] - 6] or [0])
     speakers = {b.speaker for b in beats if b.kind == "DIALOGUE"}
-    from .business import ANGLE_WORDS, CONFIG
+    from .ranking import ANGLE_WORDS, CONFIG
     text = " ".join(b.text.lower() for b in beats)
     angle = max(ANGLE_WORDS, key=lambda a: len(re.findall(ANGLE_WORDS[a], text)))
     first_ep = min(seg["episode"] for seg in promo["segments"])
@@ -241,12 +241,12 @@ def stitch_llm(llm, show, promos, lookup, eps_by_num, top=15):
 # --------------------------------------------------------------------------- ranking
 def score(p, total_episodes=50):
     """Business score (see business.py). Kept as a thin wrapper for older callers."""
-    from .business import business_score
+    from .ranking import business_score
     return business_score(p, total_episodes)
 
 
 def post_reason(p):
-    from .business import CONFIG
+    from .ranking import CONFIG
     j = p.get("judge", {})
     bits = []
     if j.get("hook_score", 0) >= 8:
@@ -267,7 +267,7 @@ def post_reason(p):
 
 
 def rank(promos, max_overlap=0.5, total_episodes=None):
-    from .business import business_score
+    from .ranking import business_score
     total = total_episodes or max(seg["episode"] for p in promos for seg in p["segments"]) if promos else 1
     for p in promos:
         p["score"] = business_score(p, total)

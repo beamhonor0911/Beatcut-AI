@@ -9,7 +9,7 @@ A gold promo counts as FOUND if a tool promo in the same episode covers >= 50% o
 """
 import csv, json, sys
 from pathlib import Path
-from promo_finder.parser import to_seconds
+from promo_finder.ingest.parser import to_seconds
 
 
 def load_gold(path):

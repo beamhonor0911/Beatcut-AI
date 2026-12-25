@@ -4,8 +4,8 @@ an invented beat ID, a too-short clip, chatter + ```json fences around the JSON.
 Run:  python -m tests.test_llm_path data/show1
 """
 import json, sys
-from promo_finder.parser import parse_show, beat_lookup
-from promo_finder import pipeline
+from promo_finder.ingest.parser import parse_show, beat_lookup
+from promo_finder.pipeline import stages as pipeline
 
 
 class FakeLLM:
@@ -17,7 +17,7 @@ class FakeLLM:
         self.calls = []
 
     def json(self, system, user, tag=""):
-        from promo_finder.llm import extract_json
+        from promo_finder.llm.client import extract_json
         self.calls.append(tag)
         if tag.startswith("propose"):
             ep = self.eps[int(tag[-2:])]
@@ -66,7 +66,7 @@ for p in cands:
 st = pipeline.stitch_llm(llm, "test", cands, lookup, by_num)
 print("stitched:", [(p.get("stitched_from"), p["problems"], p.get("duration")) for p in st])
 ranked, dropped = pipeline.rank(cands, total_episodes=50)
-from promo_finder.business import select_launch_batch
+from promo_finder.pipeline.ranking import select_launch_batch
 batch = select_launch_batch(ranked)
 assert len(batch) <= 2 or len({b["segments"][0]["episode"] for b in batch}) == len(batch)
 print("launch batch:", [b["id"] for b in batch])
