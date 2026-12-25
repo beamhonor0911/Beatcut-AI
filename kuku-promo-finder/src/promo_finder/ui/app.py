@@ -148,42 +148,32 @@ def main() -> None:
 
 
     def load_sample_show():
-        """Load the included sample show (Show 1, 10 episodes) for instant evaluation."""
-        sample_path = Path(__file__).resolve().parents[3] / "data" / "show1_sample.zip"
-        if not sample_path.exists():
-            st.error("Sample show zip file not found in data/show1_sample.zip.")
+        """Load the public synthetic sample show (The Glass Ledger, 5 episodes, 0 API calls)."""
+        sample_dir = Path(__file__).resolve().parents[3] / "samples" / "synthetic_show"
+        cached_path = sample_dir / "cached_run.json"
+        if not cached_path.exists():
+            st.error("Synthetic sample show not found in samples/synthetic_show/.")
             return
-
-        with tempfile.TemporaryDirectory(prefix="sample_eval_") as tmp_dir:
-            work = Path(tmp_dir)
-            ranked, summary, out = run(
-                sample_path,
-                "rules",
-                None,
-                out_dir=work / "out",
-                stitch=True
-            )
-            brief = (Path(out) / "editor_brief.md").read_text(encoding="utf-8")
-            rej = json.loads((Path(out) / "rejected_and_duplicates.json").read_text(encoding="utf-8"))
-            eps = {e.number: e for e in parse_show_from_zip(sample_path.read_bytes())}
-
-            st.session_state.update(
-                ranked=ranked,
-                summary=summary,
-                brief=brief,
-                show_name="Show 1 (Sample Microdrama)",
-                rows={p["id"]: ui.clip_rows(p, eps) for p in ranked},
-                durations={n: e.duration for n, e in eps.items()},
-                rejected=rej.get("failed_checks", []),
-                dropped=rej.get("duplicates", []),
-                decisions={},
-                focus=ranked[0]["id"] if ranked else None,
-                scope="Launch batch",
-                toast="Loaded Show 1 sample package (10 episodes, 18 promos discovered)!"
-            )
-            st.session_state.just_completed_discovery = True
-            set_view("Hook Intelligence")
-            st.rerun()
+        cached = json.loads(cached_path.read_text(encoding="utf-8"))
+        ranked = cached["ranked"]
+        durations = {int(k): v for k, v in cached.get("durations", {}).items()}
+        st.session_state.update(
+            ranked=ranked,
+            summary=cached["summary"],
+            brief=cached["brief"],
+            show_name=cached["show_name"],
+            rows=cached.get("rows", {}),
+            durations=durations,
+            rejected=cached.get("rejected", []),
+            dropped=cached.get("duplicates", []),
+            decisions={},
+            focus=ranked[0]["id"] if ranked else None,
+            scope="Launch batch",
+            toast=f"Loaded {cached['show_name']} (synthetic sample, {len(ranked)} promos, 0 API calls)!",
+        )
+        st.session_state.just_completed_discovery = True
+        set_view("Hook Intelligence")
+        st.rerun()
 
 
     # ── Left Sidebar Navigation (Linear / Arc Inspired) ───────────────────────────
@@ -333,7 +323,7 @@ def main() -> None:
             # Realistic empty state with instant sample loading
             st.markdown(ui.empty_state(), unsafe_allow_html=True)
             e1, e2, _ = st.columns([2.0, 1.8, 3])
-            e1.button("⚡ Load Sample Microdrama (10 Episodes)", type="primary", use_container_width=True,
+            e1.button("⚡ Load Sample Microdrama (5 Episodes, Synthetic)", type="primary", use_container_width=True,
                       on_click=load_sample_show)
             e2.button("✦ Upload Custom Scripts", use_container_width=True,
                       on_click=navigate_to, args=("Discover Promos",))
@@ -404,7 +394,7 @@ def main() -> None:
                     f'</div>',
                     unsafe_allow_html=True
                 )
-                st.button("⚡ Load Sample Script Package (10 Episodes)", use_container_width=True, on_click=load_sample_show)
+                st.button("⚡ Load Sample Script Package (5 Episodes, Synthetic)", use_container_width=True, on_click=load_sample_show)
 
         with studio_col2:
             st.markdown(

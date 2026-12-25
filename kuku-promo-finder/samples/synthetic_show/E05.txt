@@ -1,0 +1,41 @@
+EPISODE NUMBER: Episode 5
+EPISODE LOGLINE: At sunrise on the rooftop helipad, Maya forces Victor and Elena into a public reckoning—only for a third player to hijack the broadcast.
+CONTINUITY NOTES: Synthetic invented microdrama for public testing and offline demo.
+
+SCENE 1 — EXT. VANCE TOWER ROOFTOP — DAWN
+
+**SOUND FX:**
+Start: (00:00.00) | End: (00:02.70)
+Helicopter rotors roar overhead, whipping papers off the steel helipad railing.
+
+**VICTOR (Shouting Over Wind):**
+Start: (00:02.70) | End: (00:08.50)
+"Delete the upload, Maya! Give me the drive and your father walks onto that chopper free!"
+
+**MAYA (Steady, Defiant):**
+Start: (00:08.50) | End: (00:14.20)
+"I already scheduled the mirror release to every regulator in the city. Sixty seconds left."
+
+**ACTION:**
+Start: (00:14.20) | End: (00:17.80)
+Elena steps out of the stairwell shadow, holding her phone aloft toward the spinning blades.
+
+**ELENA (Desperate):**
+Start: (00:17.80) | End: (00:23.10)
+"Don't kill the upload! Kill the feed from inside the tower — someone just bypassed my password!"
+
+**CAMERA:**
+Start: (00:23.10) | End: (00:26.40)
+Whip-pan to the giant rooftop LED billboard flickering from stock tickers to Nadia's smiling face.
+
+**NADIA (Smooth, Mocking):**
+Start: (00:26.40) | End: (00:33.00)
+"Thank you both for delivering the Zurich keys in one neat package. Check who bought the debt last night."
+
+**MAYA (Whispering, Horrified):**
+Start: (00:33.00) | End: (00:38.60)
+"She wasn't Victor's lawyer. She's the owner of the entire fund."
+
+**SOUND FX:**
+Start: (00:38.60) | End: (00:41.50)
+Explosive orchestral sting cuts straight to silence as the upload bar hits 99 percent.

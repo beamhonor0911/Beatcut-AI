@@ -1,0 +1,41 @@
+EPISODE NUMBER: Episode 4
+EPISODE LOGLINE: Inside an abandoned archives room, Maya unlocks Glass Zero and confronts a live video feed confirming her father signed the merger.
+CONTINUITY NOTES: Synthetic invented microdrama for public testing and offline demo.
+
+SCENE 1 — INT. BASEMENT ARCHIVES — NIGHT
+
+**ACTION:**
+Start: (00:00.00) | End: (00:02.50)
+Maya slams the silver USB drive into a dusty offline laptop; red warning bars race across the screen.
+
+**SOUND FX:**
+Start: (00:02.50) | End: (00:04.40)
+Three sharp decryption chimes echo through the concrete vault.
+
+**MAYA (Trembling):**
+Start: (00:04.40) | End: (00:10.00)
+"Glass Zero unlocked. That is a recording from six hours ago — not twelve years ago."
+
+**CAMERA:**
+Start: (00:10.00) | End: (00:13.20)
+Over-the-shoulder shot of a shaky webcam feed showing an older man adjusting wire-rim glasses.
+
+**ELENA (Off-screen, Cold):**
+Start: (00:13.20) | End: (00:19.10)
+"Your father knew the board would destroy him if he stayed honest. So I bought him a new name."
+
+**ACTION:**
+Start: (00:19.10) | End: (00:22.40)
+Maya spins around. Elena stands in the doorway holding a folded envelope and a glass bottle of ink.
+
+**MAYA (Furious):**
+Start: (00:22.40) | End: (00:28.80)
+"You stole twelve years of my life to protect a shell company! Where is he right now?"
+
+**ELENA (Soft, Unyielding):**
+Start: (00:28.80) | End: (00:34.90)
+"Right outside this building. And if you leak that drive before dawn, Victor will reach him first."
+
+**SOUND FX:**
+Start: (00:34.90) | End: (00:38.00)
+Low metallic heartbeat pulse intensifies until the screen snaps dark.

@@ -1,0 +1,619 @@
+{
+  "show_name": "The Glass Ledger",
+  "synthetic": true,
+  "summary": {
+    "show": "The Glass Ledger",
+    "model": "rules-baseline",
+    "episodes": 5,
+    "seconds": 0.1,
+    "proposed": 5,
+    "valid": 5,
+    "failed_checks": 0,
+    "duplicates_dropped": 0,
+    "ranked": 5,
+    "llm_stats": {},
+    "step_log": [],
+    "effort_and_cost": {
+      "show_runtime_min": 3.5,
+      "manual_editor_min": 7,
+      "tokens_in_per_episode": 0,
+      "tokens_out_per_episode": 0,
+      "tool_review_min": 10,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens_measured": false,
+      "cost_usd": 0.0
+    },
+    "launch_batch": [
+      "P005",
+      "P001",
+      "P003",
+      "P004",
+      "P002"
+    ],
+    "auto_trimmed": 0,
+    "keyword_fallbacks": 0,
+    "business_config": {
+      "weights": {
+        "thumb_stop": 0.35,
+        "need_to_continue": 0.35,
+        "standalone": 0.15,
+        "funnel_fit": 0.15
+      },
+      "free_episodes": 10,
+      "spoiler_penalty": {
+        "low": 0.0,
+        "medium": 0.5,
+        "high": 1.5
+      },
+      "resolved_penalty": 2.0,
+      "skip_penalty": 1.0,
+      "launch_batch_size": 6,
+      "max_per_angle": 2,
+      "max_per_episode": 1,
+      "manual_minutes_per_runtime_minute": 2.0,
+      "review_minutes_per_promo": 2.0,
+      "price_in_per_m": 0.0,
+      "price_out_per_m": 0.0
+    },
+    "synthetic": true
+  },
+  "brief": "# Promo brief: synthetic_show\n\nModel: rules-baseline. Episodes: 5. Promos found: 5 (after 0 failed rule checks and 0 duplicates removed).\n\n## Launch batch (post these first)\n\nPicked for the highest business score, with variety: at most 2 ads per story angle and 1 per episode, so launch week tests different angles instead of six versions of one scene.\n\n| # | Clip | Sec | Angle | Ad angle | Hook | Cliffhanger | Score |\n|---|---|---|---|---|---|---|---|\n| 1 | Ep5 00:17.80-00:41.50 | 24 | secret & reveal |  | Don't kill the upload! Kill the feed from inside the tower \u2014 someone just bypassed my pass | Explosive orchestral sting cuts straight to silence as the upload bar hits 99 percent. | 9.07 |\n| 2 | Ep1 00:01.80-00:42.00 | 40 | betrayal & humiliation |  | Maya slaps a glowing red tablet onto the podium directly in front of Victor Vance. | How did you get my private hardware key? That safe has not been opened since my husband va | 6.27 |\n| 3 | Ep3 00:12.90-00:43.00 | 30 | family cruelty |  | Devon presses a scratched silver USB stick into Maya's glove and shoves her toward the sta | Thunder crack and sharp cello cliffhanger cut to black. | 6.27 |\n| 4 | Ep4 00:04.40-00:28.80 | 24 | romance & desire |  | Glass Zero unlocked. That is a recording from six hours ago \u2014 not twelve years ago. | You stole twelve years of my life to protect a shell company! Where is he right now? | 5.1 |\n| 5 | Ep2 00:00.00-00:33.20 | 33 | danger & violence |  | Two black-suited guards slam the steel stairwell door shut, blocking Maya's exit. | Maya drops the phone down the concrete stairwell gap and kicks the fire alarm lever. | 4.52 |\n\n## Why each one\n\n1. **Ep5 00:17.80-00:41.50**: keyword baseline: strongest hook/cliffhanger signals in range (stops the scroll; strong need to continue; clear to strangers; from a free episode (fast payoff before the paywall)) Check: scored by keyword fallback, not the AI judge.\n2. **Ep1 00:01.80-00:42.00**: keyword baseline: strongest hook/cliffhanger signals in range (clear to strangers; from a free episode (fast payoff before the paywall)) Check: scored by keyword fallback, not the AI judge.\n3. **Ep3 00:12.90-00:43.00**: keyword baseline: strongest hook/cliffhanger signals in range (clear to strangers; from a free episode (fast payoff before the paywall)) Check: scored by keyword fallback, not the AI judge.\n4. **Ep4 00:04.40-00:28.80**: keyword baseline: strongest hook/cliffhanger signals in range (clear to strangers; from a free episode (fast payoff before the paywall)) Check: scored by keyword fallback, not the AI judge.\n5. **Ep2 00:00.00-00:33.20**: keyword baseline: strongest hook/cliffhanger signals in range (clear to strangers; from a free episode (fast payoff before the paywall)) Check: scored by keyword fallback, not the AI judge.\n\n## Backups (swap in when an ad goes stale)\n\n\n## Where the tool is weak on this show\n\n- 0 proposals failed the rule checks (see rejected_and_duplicates.json).\n- Episodes with no usable promo: none.\n- Promos needing a human check: 5 of 5.\n\n## Effort and cost\n\n- Show runtime: 3.5 min. Manual promo hunt (assumed 2 min per runtime minute): about 7 min.\n- With this tool: about 10 min to review the launch batch (5 promos at 2 min each).\n- Model tokens: 0 in / 0 out (estimated). Cost: free tier (set prices in CONFIG to estimate paid cost).\n- Per episode: about 0 tokens in / 0 out, so a 50-episode show needs about 0 in / 0 out.\n\nAll assumptions (weights, free episodes, effort) are in promo_finder/business.py CONFIG.",
+  "ranked": [
+    {
+      "segments": [
+        {
+          "episode": 5,
+          "start": 17.8,
+          "end": 41.5,
+          "start_beat": "E05-B005",
+          "end_beat": "E05-B009",
+          "start_ts": "00:17.80",
+          "end_ts": "00:41.50"
+        }
+      ],
+      "hook_beat": "E05-B005",
+      "cliffhanger_beat": "E05-B009",
+      "hook": "Don't kill the upload! Kill the feed from inside the tower \u2014 someone just bypassed my pass",
+      "cliffhanger": "Explosive orchestral sting cuts straight to silence as the upload bar hits 99 percent.",
+      "why": "keyword baseline: strongest hook/cliffhanger signals in range",
+      "duration": 23.7,
+      "problems": [],
+      "id": "P005",
+      "judge": {
+        "hook_score": 10,
+        "cliffhanger_score": 8,
+        "standalone_score": 8.5,
+        "resolved_inside": false,
+        "angle": "secret & reveal",
+        "spoiler_risk": "low",
+        "ad_angle": "",
+        "confusing": "",
+        "verdict": "maybe"
+      },
+      "judged_by": "rules baseline",
+      "score_parts": {
+        "thumb_stop": 10,
+        "need_to_continue": 8,
+        "standalone": 8.5,
+        "funnel_fit": 10.0
+      },
+      "score": 9.07,
+      "post_reason": "stops the scroll; strong need to continue; clear to strangers; from a free episode (fast payoff before the paywall)",
+      "rank": 1,
+      "launch_slot": 1
+    },
+    {
+      "segments": [
+        {
+          "episode": 1,
+          "start": 1.8,
+          "end": 42.0,
+          "start_beat": "E01-B002",
+          "end_beat": "E01-B010",
+          "start_ts": "00:01.80",
+          "end_ts": "00:42.00"
+        }
+      ],
+      "hook_beat": "E01-B002",
+      "cliffhanger_beat": "E01-B010",
+      "hook": "Maya slaps a glowing red tablet onto the podium directly in front of Victor Vance.",
+      "cliffhanger": "How did you get my private hardware key? That safe has not been opened since my husband va",
+      "why": "keyword baseline: strongest hook/cliffhanger signals in range",
+      "duration": 40.2,
+      "problems": [],
+      "id": "P001",
+      "judge": {
+        "hook_score": 3,
+        "cliffhanger_score": 7,
+        "standalone_score": 8.5,
+        "resolved_inside": false,
+        "angle": "betrayal & humiliation",
+        "spoiler_risk": "low",
+        "ad_angle": "",
+        "confusing": "",
+        "verdict": "maybe"
+      },
+      "judged_by": "rules baseline",
+      "score_parts": {
+        "thumb_stop": 3,
+        "need_to_continue": 7,
+        "standalone": 8.5,
+        "funnel_fit": 10.0
+      },
+      "score": 6.27,
+      "post_reason": "clear to strangers; from a free episode (fast payoff before the paywall)",
+      "rank": 2,
+      "launch_slot": 2
+    },
+    {
+      "segments": [
+        {
+          "episode": 3,
+          "start": 12.9,
+          "end": 43.0,
+          "start_beat": "E03-B004",
+          "end_beat": "E03-B010",
+          "start_ts": "00:12.90",
+          "end_ts": "00:43.00"
+        }
+      ],
+      "hook_beat": "E03-B004",
+      "cliffhanger_beat": "E03-B010",
+      "hook": "Devon presses a scratched silver USB stick into Maya's glove and shoves her toward the sta",
+      "cliffhanger": "Thunder crack and sharp cello cliffhanger cut to black.",
+      "why": "keyword baseline: strongest hook/cliffhanger signals in range",
+      "duration": 30.1,
+      "problems": [],
+      "id": "P003",
+      "judge": {
+        "hook_score": 3,
+        "cliffhanger_score": 7,
+        "standalone_score": 8.5,
+        "resolved_inside": false,
+        "angle": "family cruelty",
+        "spoiler_risk": "low",
+        "ad_angle": "",
+        "confusing": "",
+        "verdict": "maybe"
+      },
+      "judged_by": "rules baseline",
+      "score_parts": {
+        "thumb_stop": 3,
+        "need_to_continue": 7,
+        "standalone": 8.5,
+        "funnel_fit": 10.0
+      },
+      "score": 6.27,
+      "post_reason": "clear to strangers; from a free episode (fast payoff before the paywall)",
+      "rank": 3,
+      "launch_slot": 3
+    },
+    {
+      "segments": [
+        {
+          "episode": 4,
+          "start": 4.4,
+          "end": 28.8,
+          "start_beat": "E04-B003",
+          "end_beat": "E04-B007",
+          "start_ts": "00:04.40",
+          "end_ts": "00:28.80"
+        }
+      ],
+      "hook_beat": "E04-B003",
+      "cliffhanger_beat": "E04-B007",
+      "hook": "Glass Zero unlocked. That is a recording from six hours ago \u2014 not twelve years ago.",
+      "cliffhanger": "You stole twelve years of my life to protect a shell company! Where is he right now?",
+      "why": "keyword baseline: strongest hook/cliffhanger signals in range",
+      "duration": 24.4,
+      "problems": [],
+      "id": "P004",
+      "judge": {
+        "hook_score": 1,
+        "cliffhanger_score": 5,
+        "standalone_score": 10.0,
+        "resolved_inside": false,
+        "angle": "romance & desire",
+        "spoiler_risk": "low",
+        "ad_angle": "",
+        "confusing": "",
+        "verdict": "maybe"
+      },
+      "judged_by": "rules baseline",
+      "score_parts": {
+        "thumb_stop": 1,
+        "need_to_continue": 5,
+        "standalone": 10.0,
+        "funnel_fit": 10.0
+      },
+      "score": 5.1,
+      "post_reason": "clear to strangers; from a free episode (fast payoff before the paywall)",
+      "rank": 4,
+      "launch_slot": 4
+    },
+    {
+      "segments": [
+        {
+          "episode": 2,
+          "start": 0.0,
+          "end": 33.2,
+          "start_beat": "E02-B001",
+          "end_beat": "E02-B008",
+          "start_ts": "00:00.00",
+          "end_ts": "00:33.20"
+        }
+      ],
+      "hook_beat": "E02-B001",
+      "cliffhanger_beat": "E02-B008",
+      "hook": "Two black-suited guards slam the steel stairwell door shut, blocking Maya's exit.",
+      "cliffhanger": "Maya drops the phone down the concrete stairwell gap and kicks the fire alarm lever.",
+      "why": "keyword baseline: strongest hook/cliffhanger signals in range",
+      "duration": 33.2,
+      "problems": [],
+      "id": "P002",
+      "judge": {
+        "hook_score": 2,
+        "cliffhanger_score": 3,
+        "standalone_score": 8.5,
+        "resolved_inside": false,
+        "angle": "danger & violence",
+        "spoiler_risk": "low",
+        "ad_angle": "",
+        "confusing": "",
+        "verdict": "maybe"
+      },
+      "judged_by": "rules baseline",
+      "score_parts": {
+        "thumb_stop": 2,
+        "need_to_continue": 3,
+        "standalone": 8.5,
+        "funnel_fit": 10.0
+      },
+      "score": 4.52,
+      "post_reason": "clear to strangers; from a free episode (fast payoff before the paywall)",
+      "rank": 5,
+      "launch_slot": 5
+    }
+  ],
+  "rejected": [],
+  "duplicates": [],
+  "rows": {
+    "P005": [
+      {
+        "cut_before": false,
+        "rel": 0.0,
+        "ep": 5,
+        "ts": "00:17.80",
+        "kind": "DIALOGUE",
+        "speaker": "ELENA",
+        "emotion": "Desperate",
+        "text": "Don't kill the upload! Kill the feed from inside the tower \u2014 someone just bypassed my password!",
+        "zone": "hook"
+      },
+      {
+        "cut_before": false,
+        "rel": 8.6,
+        "ep": 5,
+        "ts": "00:26.40",
+        "kind": "DIALOGUE",
+        "speaker": "NADIA",
+        "emotion": "Smooth, Mocking",
+        "text": "Thank you both for delivering the Zurich keys in one neat package. Check who bought the debt last night.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 15.2,
+        "ep": 5,
+        "ts": "00:33.00",
+        "kind": "DIALOGUE",
+        "speaker": "MAYA",
+        "emotion": "Whispering, Horrified",
+        "text": "She wasn't Victor's lawyer. She's the owner of the entire fund.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 20.8,
+        "ep": 5,
+        "ts": "00:38.60",
+        "kind": "SOUND",
+        "speaker": "",
+        "emotion": "",
+        "text": "Explosive orchestral sting cuts straight to silence as the upload bar hits 99 percent.",
+        "zone": "cliff"
+      }
+    ],
+    "P001": [
+      {
+        "cut_before": false,
+        "rel": 0.0,
+        "ep": 1,
+        "ts": "00:01.80",
+        "kind": "ACTION",
+        "speaker": "",
+        "emotion": "",
+        "text": "Maya slaps a glowing red tablet onto the podium directly in front of Victor Vance.",
+        "zone": "hook"
+      },
+      {
+        "cut_before": false,
+        "rel": 2.4,
+        "ep": 1,
+        "ts": "00:04.20",
+        "kind": "DIALOGUE",
+        "speaker": "MAYA",
+        "emotion": "Calm, Sharp",
+        "text": "Forty million dollars vanished from the pension fund Tuesday night. Who approved the wire?",
+        "zone": "hook"
+      },
+      {
+        "cut_before": false,
+        "rel": 9.8,
+        "ep": 1,
+        "ts": "00:11.60",
+        "kind": "DIALOGUE",
+        "speaker": "VICTOR",
+        "emotion": "Low, Threatening",
+        "text": "Security, escort Miss Chen out before she embarrasses herself in front of the board.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 15.1,
+        "ep": 1,
+        "ts": "00:16.90",
+        "kind": "DIALOGUE",
+        "speaker": "ELENA",
+        "emotion": "Icy, Commanding",
+        "text": "Stop. Let her project the signature on that transfer authorization.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 19.6,
+        "ep": 1,
+        "ts": "00:21.40",
+        "kind": "ACTION",
+        "speaker": "",
+        "emotion": "",
+        "text": "Maya swipes up. The massive ballroom screen flashes a single embossed name in gold letters.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 23.4,
+        "ep": 1,
+        "ts": "00:25.20",
+        "kind": "DIALOGUE",
+        "speaker": "MAYA",
+        "emotion": "Quiet, Unblinking",
+        "text": "It wasn't Victor who signed off last night. It was someone sitting at the head table.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 29.7,
+        "ep": 1,
+        "ts": "00:31.50",
+        "kind": "SOUND",
+        "speaker": "",
+        "emotion": "",
+        "text": "Heavy bass sting swells as gasps ripple across the crowd.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 32.2,
+        "ep": 1,
+        "ts": "00:34.00",
+        "kind": "DIALOGUE",
+        "speaker": "ELENA",
+        "emotion": "Shocked, Whispering",
+        "text": "How did you get my private hardware key? That safe has not been opened since my husband vanished.",
+        "zone": "cliff"
+      }
+    ],
+    "P003": [
+      {
+        "cut_before": false,
+        "rel": 0.0,
+        "ep": 3,
+        "ts": "00:12.90",
+        "kind": "ACTION",
+        "speaker": "",
+        "emotion": "",
+        "text": "Devon presses a scratched silver USB stick into Maya's glove and shoves her toward the stairs.",
+        "zone": "hook"
+      },
+      {
+        "cut_before": false,
+        "rel": 3.3,
+        "ep": 3,
+        "ts": "00:16.20",
+        "kind": "DIALOGUE",
+        "speaker": "DEVON",
+        "emotion": "Bitter, Resolute",
+        "text": "It's on the file called Glass Zero. Your father built that ledger to trap them.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 11.9,
+        "ep": 3,
+        "ts": "00:24.80",
+        "kind": "DIALOGUE",
+        "speaker": "MAYA",
+        "emotion": "Stunned, Whispering",
+        "text": "My father died in a ferry accident twelve years ago. He never worked for Vance.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 17.7,
+        "ep": 3,
+        "ts": "00:30.60",
+        "kind": "ACTION",
+        "speaker": "",
+        "emotion": "",
+        "text": "The sedan door swings open. A pair of polished oxfords steps into the streetlight glow.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 21.6,
+        "ep": 3,
+        "ts": "00:34.50",
+        "kind": "DIALOGUE",
+        "speaker": "VICTOR",
+        "emotion": "Calm, Chilling",
+        "text": "Wait until you hear who pulled him off that ferry, Maya.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 27.3,
+        "ep": 3,
+        "ts": "00:40.20",
+        "kind": "SOUND",
+        "speaker": "",
+        "emotion": "",
+        "text": "Thunder crack and sharp cello cliffhanger cut to black.",
+        "zone": "cliff"
+      }
+    ],
+    "P004": [
+      {
+        "cut_before": false,
+        "rel": 0.0,
+        "ep": 4,
+        "ts": "00:04.40",
+        "kind": "DIALOGUE",
+        "speaker": "MAYA",
+        "emotion": "Trembling",
+        "text": "Glass Zero unlocked. That is a recording from six hours ago \u2014 not twelve years ago.",
+        "zone": "hook"
+      },
+      {
+        "cut_before": false,
+        "rel": 8.8,
+        "ep": 4,
+        "ts": "00:13.20",
+        "kind": "DIALOGUE",
+        "speaker": "ELENA",
+        "emotion": "Off-screen, Cold",
+        "text": "Your father knew the board would destroy him if he stayed honest. So I bought him a new name.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 14.7,
+        "ep": 4,
+        "ts": "00:19.10",
+        "kind": "ACTION",
+        "speaker": "",
+        "emotion": "",
+        "text": "Maya spins around. Elena stands in the doorway holding a folded envelope and a glass bottle of ink.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 18.0,
+        "ep": 4,
+        "ts": "00:22.40",
+        "kind": "DIALOGUE",
+        "speaker": "MAYA",
+        "emotion": "Furious",
+        "text": "You stole twelve years of my life to protect a shell company! Where is he right now?",
+        "zone": "cliff"
+      }
+    ],
+    "P002": [
+      {
+        "cut_before": false,
+        "rel": 0.0,
+        "ep": 2,
+        "ts": "00:00.00",
+        "kind": "ACTION",
+        "speaker": "",
+        "emotion": "",
+        "text": "Two black-suited guards slam the steel stairwell door shut, blocking Maya's exit.",
+        "zone": "hook"
+      },
+      {
+        "cut_before": false,
+        "rel": 2.6,
+        "ep": 2,
+        "ts": "00:02.60",
+        "kind": "DIALOGUE",
+        "speaker": "NADIA",
+        "emotion": "Smooth, Cold",
+        "text": "Hand over the brass key and the board forgets you ever walked into this building.",
+        "zone": "hook"
+      },
+      {
+        "cut_before": false,
+        "rel": 7.8,
+        "ep": 2,
+        "ts": "00:07.80",
+        "kind": "DIALOGUE",
+        "speaker": "MAYA",
+        "emotion": "Defiant",
+        "text": "You wiped the lobby cameras ten minutes before the gala started. Why are you so scared of an empty room?",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 13.1,
+        "ep": 2,
+        "ts": "00:13.10",
+        "kind": "SOUND",
+        "speaker": "",
+        "emotion": "",
+        "text": "Maya's burner phone buzzes harshly inside her palm.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 15.2,
+        "ep": 2,
+        "ts": "00:15.20",
+        "kind": "DIALOGUE",
+        "speaker": "DEVON",
+        "emotion": "Breathless, Voiceover",
+        "text": "Maya, run! I saved the backup drive from Floor Forty before they purged the server room!",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 25.0,
+        "ep": 2,
+        "ts": "00:25.00",
+        "kind": "DIALOGUE",
+        "speaker": "NADIA",
+        "emotion": "Sharp",
+        "text": "Take her phone. Now.",
+        "zone": ""
+      },
+      {
+        "cut_before": false,
+        "rel": 29.5,
+        "ep": 2,
+        "ts": "00:29.50",
+        "kind": "ACTION",
+        "speaker": "",
+        "emotion": "",
+        "text": "Maya drops the phone down the concrete stairwell gap and kicks the fire alarm lever.",
+        "zone": "cliff"
+      }
+    ]
+  },
+  "durations": {
+    "1": 42.0,
+    "2": 42.5,
+    "3": 43.0,
+    "4": 38.0,
+    "5": 41.5
+  }
+}

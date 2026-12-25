@@ -1,0 +1,15 @@
+{
+  "title": "The Glass Ledger",
+  "synthetic": true,
+  "confidential": false,
+  "description": "Invented 5-episode corporate-thriller microdrama in exact Promo.Finder screenplay format for public demos, CI, and offline evaluation.",
+  "episodes": 5,
+  "characters": [
+    "Maya Chen",
+    "Victor Vance",
+    "Elena Park",
+    "Devon Cole",
+    "Nadia Brooks"
+  ],
+  "note": "Contains zero names, lines, or plot elements from Kuku FM confidential scripts."
+}

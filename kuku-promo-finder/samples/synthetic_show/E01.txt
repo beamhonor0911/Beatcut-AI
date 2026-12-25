@@ -1,0 +1,49 @@
+EPISODE NUMBER: Episode 1
+EPISODE LOGLINE: During a live shareholder gala, junior auditor Maya Chen exposes a forty-million-dollar shadow account tied to CEO Victor Vance.
+CONTINUITY NOTES: Synthetic invented microdrama for public testing and offline demo. Zero confidential text.
+
+SCENE 1 — INT. VANCE TOWER BALLROOM — NIGHT
+
+**SOUND FX:**
+Start: (00:00.00) | End: (00:01.80)
+A microphone shriek cuts through polite applause.
+
+**ACTION:**
+Start: (00:01.80) | End: (00:04.20)
+Maya slaps a glowing red tablet onto the podium directly in front of Victor Vance.
+
+**MAYA (Calm, Sharp):**
+Start: (00:04.20) | End: (00:09.10)
+"Forty million dollars vanished from the pension fund Tuesday night. Who approved the wire?"
+
+**CAMERA:**
+Start: (00:09.10) | End: (00:11.60)
+Tight push-in on Victor Vance's jaw clenching beneath the chandelier glare.
+
+**VICTOR (Low, Threatening):**
+Start: (00:11.60) | End: (00:16.90)
+"Security, escort Miss Chen out before she embarrasses herself in front of the board."
+
+**ELENA (Icy, Commanding):**
+Start: (00:16.90) | End: (00:21.40)
+"Stop. Let her project the signature on that transfer authorization."
+
+**ACTION:**
+Start: (00:21.40) | End: (00:25.20)
+Maya swipes up. The massive ballroom screen flashes a single embossed name in gold letters.
+
+**MAYA (Quiet, Unblinking):**
+Start: (00:25.20) | End: (00:31.50)
+"It wasn't Victor who signed off last night. It was someone sitting at the head table."
+
+**SOUND FX:**
+Start: (00:31.50) | End: (00:34.00)
+Heavy bass sting swells as gasps ripple across the crowd.
+
+**ELENA (Shocked, Whispering):**
+Start: (00:34.00) | End: (00:39.20)
+"How did you get my private hardware key? That safe has not been opened since my husband vanished."
+
+**CAMERA:**
+Start: (00:39.20) | End: (00:42.00)
+Freeze on Maya slowly pulling a scratched brass safe key from her blazer pocket.
