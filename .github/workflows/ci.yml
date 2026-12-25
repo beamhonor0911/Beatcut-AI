@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kuku-promo-finder
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen
+      - name: Ruff lint (typed core + tests)
+        run: >
+          uv run ruff check
+          src/promo_finder/domain
+          src/promo_finder/eval
+          src/promo_finder/export
+          src/promo_finder/observability
+          src/promo_finder/config.py
+          src/promo_finder/logging.py
+          src/promo_finder/ingest/sanitize.py
+          src/promo_finder/ingest/safe_zip.py
+          src/promo_finder/llm/base.py
+          src/promo_finder/llm/cache.py
+          src/promo_finder/llm/fake.py
+          src/promo_finder/llm/openai_compat.py
+          src/promo_finder/llm/ratelimit.py
+          src/promo_finder/llm/router.py
+          src/promo_finder/pipeline/budget.py
+          src/promo_finder/prompts/registry.py
+          tests
+      - name: Mypy strict (typed core)
+        run: >
+          uv run mypy
+          src/promo_finder/domain
+          src/promo_finder/eval
+          src/promo_finder/export
+          src/promo_finder/observability
+          src/promo_finder/config.py
+          src/promo_finder/logging.py
+          src/promo_finder/ingest/sanitize.py
+          src/promo_finder/ingest/safe_zip.py
+          src/promo_finder/llm/base.py
+          src/promo_finder/llm/cache.py
+          src/promo_finder/llm/fake.py
+          src/promo_finder/llm/openai_compat.py
+          src/promo_finder/llm/ratelimit.py
+          src/promo_finder/llm/router.py
+          src/promo_finder/pipeline/budget.py
+          src/promo_finder/prompts/registry.py
+      - name: Offline tests + coverage
+        run: uv run pytest -m "not live"
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
