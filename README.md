@@ -1,79 +1,151 @@
-# KuKu FM Promo Finder
+# Promo.Finder
 
-An LLM-powered Streamlit application built to extract, score, and rank promotional clips from audio/podcast content, featuring a human-in-the-loop review workflow and exportable results.
+Finds, validates, improves, and exports 20-to-60 second promo clips from microdrama screenplays. **The LLM picks beat IDs; deterministic Python code owns every timestamp.**
 
-## Key Features
+[![CI](https://github.com/beamhonor0911/KuKu_Fm/actions/workflows/ci.yml/badge.svg)](https://github.com/beamhonor0911/KuKu_Fm/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Coverage](https://img.shields.io/badge/core%20coverage-72%25-success)
+[![Live Demo](https://img.shields.io/badge/demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://kuku-promo-finder-eval.streamlit.app/)
 
-- **LLM-Driven Promo Extraction & Ranking:** Uses Large Language Models (including Gemini and Groq backends) to identify and rank high-potential promotional segments.
-- **Human-in-the-Loop Review Grid:** Interactive table/grid view to inspect, filter, curate, and approve extracted promo candidates before export.
-- **Data Export:** Export filtered, reviewed promo results for downstream editing or campaign workflows.
-- **Access & Secret Management:** Supports password-gated access and loads API credentials securely via Streamlit Secrets or environment variables rather than hardcoding keys in source files.
+> **No confidential data in this repo.** The public demo and test suite use *The Glass Ledger*, an invented 5-episode synthetic microdrama under `kuku-promo-finder/samples/synthetic_show/`. A cached run loads instantaneously with **zero API calls or secrets**.
 
-## Tech Stack
+---
 
-- **Frontend / App Framework:** Streamlit
-- **LLM Integrations:** Google Gemini API, Groq API
-- **Language & Data Processing:** Python, Pandas / NumPy
+## Live Demo
 
-## Project Structure
+- **App:** https://kuku-promo-finder-eval.streamlit.app/
+- **Instant preview:** Click **Load Sample Script Package** to load the pre-computed synthetic 5-episode run (0 API calls, no key required).
+- **BYOK mode:** Paste your own Groq / Gemini / OpenAI / Anthropic / OpenRouter key to run on custom `.zip` screenplay uploads.
+
+---
+
+## Verified Results (Real Offline Runs Only)
+
+| Check / Suite | Result | Source |
+|---|---|---|
+| Offline `pytest -m "not live"` | **25 passed** (8.1s, 0 network calls) | `tests/` |
+| Core non-UI line coverage | **72%** (`1,813` stmts, `504` missed) | `pyproject.toml` (`omit = ui/**`) |
+| `mypy --strict` on new core modules | **0 errors** across 16 strict modules | `.github/workflows/ci.yml` |
+| Synthetic golden eval (30 cases, `FakeLLM` offline) | **96.7%** Layer 1 pass rate (`29/30`) | [`evals/reports/fake-baseline-2026-12-25.json`](kuku-promo-finder/evals/reports/fake-baseline-2026-12-25.json) |
+
+> **Honest note on Layer 3 LLM-as-a-judge:** The `evals/golden/cases.jsonl` suite (12 strong, 12 weak, 6 adversarial) and pairwise judge harness are built and wired for regression gating (`compare` exits non-zero if mean drops `>0.3` or pass rate drops `>5 pts`). The single Layer 1 miss (`G-ADV-06`: semantically resolved ending inside a 40s clip) intentionally illustrates why deterministic checks cannot replace a semantic judge. **Live cross-family judge scores and 30-item human Spearman calibration labels are left unpopulated until run with real API keys and manual human labels** — no numbers are fabricated here.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Streamlit UI<br/>launcher app.py + auth/budget] --> R[run_pipeline]
+    R --> P[1. Parse beats<br/>code]
+    P --> S[2. Keyword score<br/>baseline floor]
+    S --> PR[3. Propose<br/>LLM, beat IDs only]
+    PR --> C{4. Rule check<br/>20-60s, hook, IDs}
+    C -- fail --> RP[Repair<br/>LLM, max 1 round] --> C
+    C -- pass --> J[5. Rank-judge<br/>LLM stranger viewer]
+    J --> W{Weak?<br/>hook < 6 or resolved}
+    W -- yes --> IM[6. Improve<br/>LLM] --> C
+    W -- no --> AD[7. Ad copy<br/>launch batch only]
+    AD --> X[Export<br/>JSON / CSV / Markdown]
+    subgraph LLM Layer
+        RT[LLMRouter: httpx + Retry-After + jitter<br/>token bucket + circuit breaker + DiskCache]
+    end
+    PR & RP & J & IM & AD -.-> RT
+    E[Offline Eval<br/>30 synthetic cases + pairwise judge] -.-> R
+```
+
+### Strict Layering
+- Only `src/promo_finder/ui/` imports `streamlit` (enforced via core-without-streamlit import check).
+- Only `src/promo_finder/llm/` makes outbound provider requests.
+- Prompts live as versioned markdown files in `src/promo_finder/prompts/templates/*.md`; cache keys include `prompt_version` (`sha256(provider, model, prompt_version, temperature, system, user)`).
+
+---
+
+## Design Decisions & Tradeoffs
+
+1. **Beat IDs, never timestamps from LLMs:** LLMs hallucinate durations and cut mid-sentence. Selecting pre-indexed beat IDs (`E01-B001`) lets deterministic code snap cuts cleanly. *Cost:* requires a parser tailored to screenplay formatting.
+2. **Separate ranking judge and offline eval judge:** `eval/judge.py` evaluates independently (cross-family, temperature 0, reasoning-before-score, swapped A/B pairwise order) to avoid self-grading and position bias. *Cost:* extra offline tokens when running live evals.
+3. **Plain `httpx` + custom `LLMRouter` instead of LangChain/LlamaIndex:** The pipeline is 5 structured calls. Explicit retries, `Retry-After` handling, full jitter, per-provider token buckets, circuit breaking (3 failures → 60s open), and key redaction are ~350 lines of testable code with zero framework bloat.
+4. **Schema validation + 1 repair round, never fallback on schema error:** `complete_structured()` validates against Pydantic v2 models (`ProposerOut`, `JudgeOut`, `ImprovedClip`, `AdCopy`) and sends exact validation errors back once. Provider fallback triggers only on transport/429/5xx failures, not malformed JSON.
+5. **Keyword baseline kept as floor and fallback:** If all providers fail or the shared daily token budget runs out, the pipeline degrades gracefully to rules-based scoring instead of crashing.
+
+---
+
+## Reliability & Security
+
+- **Secrets & redaction:** `pydantic-settings` (`SecretStr`), `.env.example` template, `structlog` JSON logger redacting `*key*`, `*token*`, `*password*`, `*secret*`, `*authorization*`, and provider error redaction.
+- **Upload hardening (`ingest/safe_zip.py`):** Blocks zip-slip (`..` / absolute paths), symlinks, >200 entries, >25MB uncompressed zip bombs, disallowed extensions (only `.txt`, `.md`, `.json`, `.csv`), and caps episodes at 40k chars.
+- **Abuse & cost guardrails:** Constant-time password gate (`ui/auth.py` with `hmac.compare_digest` + exponential backoff, BYOK bypass), thread-safe UTC `DailyBudget` (`pipeline/budget.py`), and `server.maxUploadSize = 10`.
+- **Prompt injection defense:** Untrusted script text is stripped of control characters/tags, wrapped in `<script_data>...</script_data>`, constrained by Pydantic length/URL validators (`no_links`), and checked for verbatim 12+ word dialogue copies in ad copy.
+
+---
+
+## Run Locally
+
+```bash
+cd kuku-promo-finder
+python -m pip install uv          # if uv is not installed
+uv sync --python 3.11
+cp .env.example .env              # optional: sample demo works without keys
+uv run streamlit run app.py
+```
+
+Run tests and offline eval:
+```bash
+uv run pytest -m "not live"
+uv run python -m promo_finder.eval run --suite evals/golden/cases.jsonl --judge fake --out evals/reports/latest.json
+uv run python -m promo_finder.eval compare evals/baseline.json evals/reports/latest.json
+```
+
+---
+
+## Configuration (`src/promo_finder/config.py`)
+
+| Env Var | Default | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | `""` | Primary fast LLM provider |
+| `GEMINI_API_KEY` | `""` | Secondary fallback / cross-family eval judge |
+| `APP_PASSWORD` | `""` | Shared demo password gate |
+| `DAILY_TOKEN_BUDGET` | `300000` | Process-wide UTC daily token cap on shared key |
+| `MAX_RUNS_PER_SESSION` | `5` | Per-session run ceiling |
+| `MAX_EPISODES_PER_RUN` | `10` | Per-run episode ceiling on shared key |
+| `LOG_PROMPTS` | `false` | Never log prompt/reply text by default |
+
+---
+
+## Project Layout
 
 ```text
-KuKu_Fm/
-├── app.py                   # Main Streamlit application entry point
-├── requirements.txt         # Python dependencies
-├── .streamlit/
-│   └── secrets.toml.example # Template for local/Streamlit Cloud secrets
-└── README.md
+kuku-promo-finder/
+├── app.py                        # 7-line Streamlit Cloud launcher
+├── pyproject.toml / uv.lock      # Dependencies, ruff, mypy, pytest, coverage
+├── requirements.txt              # Pinned runtime export (--no-emit-project)
+├── samples/synthetic_show/       # Invented 5-episode public sample + cached_run.json
+├── evals/                        # Golden JSONL (30 cases), rubrics, baseline report
+├── scripts/check_api.py          # Provider connectivity probe
+├── tests/                        # Offline unit + integration pytest suite
+└── src/promo_finder/
+    ├── config.py / logging.py    # pydantic-settings + structlog JSON redaction
+    ├── domain/                   # Frozen RunResult models + Pydantic LLM schemas
+    ├── ingest/                   # Beat parser, safe ZIP extractor, sanitizer
+    ├── llm/                      # base, openai_compat, router, cache, ratelimit, fake
+    ├── prompts/                  # Versioned markdown templates + registry
+    ├── observability/            # StageTimer, RunMetrics, RunManifest
+    ├── pipeline/                 # clips, stages, ranking, budget, 7-stage runner
+    ├── eval/                     # Layer 1 checks, Layer 2 retrieval, Layer 3 judge
+    ├── export/                   # JSON (round-trip), CSV, Markdown brief
+    └── ui/                       # auth, state, components/ (CSS + split builders), app
 ```
 
-## Setup & Installation
+---
 
-### 1. Clone the Repository
+## Limitations & Next Steps
 
-```bash
-git clone [https://github.com/beamhonor0911/KuKu_Fm.git](https://github.com/beamhonor0911/KuKu_Fm.git)
-cd KuKu_Fm
-```
+- **Limitations:** Text-only English screenplays; no audio/visual prosody; `PRICES` table ships unpopulated (add current provider rates before quoting dollar costs); live LLM-as-a-judge + 30 human calibration labels are pending real API runs.
+- **Next steps:** Populate `PRICES` from live provider pricing pages, run cross-family live eval (Groq generator + Gemini judge) with 30 human labels to report Spearman agreement, wire `ui/app.py` tabs directly onto `pipeline.runner.run_pipeline()` + `export/`, add audio waveform alignment, and test winners against real ad CTR / CPI.
 
-### 2. Create a Virtual Environment & Install Dependencies
-
-```bash
-python -m venv .venv
-
-# Windows (PowerShell)
-.venv\Scripts\Activate.ps1
-
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-### 3. Configure Secrets & Environment Variables
-
-Create a `.streamlit/secrets.toml` file (or set environment variables) with your required API keys and app access credentials:
-
-```toml
-GEMINI_API_KEY = "your_gemini_api_key_here"
-GROQ_API_KEY = "your_groq_api_key_here"
-APP_PASSWORD = "your_access_password_here"
-```
-
-> **Security Note:** Never commit `.streamlit/secrets.toml` or `.env` files containing live API keys or passwords to GitHub.
-
-### 4. Run the Application
-
-```bash
-streamlit run app.py
-```
-
-## Deployment (Streamlit Cloud)
-
-1. Push your code to GitHub (`beamhonor0911/KuKu_Fm`).
-2. Connect the repository in **Streamlit Community Cloud** and set the main file path (e.g., `app.py`).
-3. Add your API keys and configuration values under **App settings → Secrets**.
-4. Deploy and verify the live app URL.
+---
 
 ## Author
 
-**Anshuman Sharma** — [GitHub (@beamhonor0911)](https://github.com/beamhonor0911)
+**Anshumaan Sharma** — [GitHub (@beamhonor0911)](https://github.com/beamhonor0911)

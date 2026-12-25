@@ -1,0 +1,32 @@
+name: evals
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+
+jobs:
+  golden-eval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kuku-promo-finder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen
+      - name: Run offline golden eval
+        run: >
+          uv run python -m promo_finder.eval run
+          --suite evals/golden/cases.jsonl
+          --judge fake
+          --out evals/reports/latest.json
+      - name: Compare against baseline
+        run: uv run python -m promo_finder.eval compare evals/baseline.json evals/reports/latest.json
+      - name: Upload eval report
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: kuku-promo-finder/evals/reports/latest.json
