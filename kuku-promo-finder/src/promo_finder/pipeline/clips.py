@@ -5,10 +5,13 @@ Cut rule: a cut must land on an existing camera-shot boundary and never in the
 middle of a spoken line. That's how an editor would cut, and it means the
 timestamps we output always exist in the screenplay.
 """
+
+import itertools
+
 from ..ingest.parser import fmt
 
 MIN_PROMO, MAX_PROMO = 20.0, 60.0
-HOOK_WINDOW = 3.0          # hook must start within the first 3 seconds
+HOOK_WINDOW = 3.0  # hook must start within the first 3 seconds
 EPS = 0.05
 
 
@@ -16,21 +19,27 @@ def _inside_dialogue(ep, t):
     return any(b.kind == "DIALOGUE" and b.start + EPS < t < b.end - EPS for b in ep.beats)
 
 
-MAX_LEAD_IN = 1.5   # never start more than 1.5s before the hook: the hook must land in the first 3s
+MAX_LEAD_IN = 1.5  # never start more than 1.5s before the hook: the hook must land in the first 3s
 
 
 def snap_start(ep, t):
     """Start on a shot boundary just before the hook if one is close (<=1.5s); otherwise start on
     the hook beat itself. Snapping back to the start of a long shot used to push the hook past 3s."""
-    options = [b.start for b in ep.beats if b.kind == "CAMERA" and t - MAX_LEAD_IN - EPS <= b.start <= t + EPS
-               and not _inside_dialogue(ep, b.start)]
+    options = [
+        b.start
+        for b in ep.beats
+        if b.kind == "CAMERA"
+        and t - MAX_LEAD_IN - EPS <= b.start <= t + EPS
+        and not _inside_dialogue(ep, b.start)
+    ]
     return max(options) if options else t
 
 
 def snap_end(ep, t):
     """Earliest shot end >= t that isn't mid-dialogue (fallback: t)."""
-    options = [b.end for b in ep.beats if b.kind == "CAMERA" and b.end >= t - EPS
-               and not _inside_dialogue(ep, b.end)]
+    options = [
+        b.end for b in ep.beats if b.kind == "CAMERA" and b.end >= t - EPS and not _inside_dialogue(ep, b.end)
+    ]
     return min(options) if options else t
 
 
@@ -44,15 +53,26 @@ def make_segment(episodes_by_num, lookup, start_id, end_id):
     end = snap_end(ep, max(b.end, a.end))
     if end <= start:
         raise ValueError(f"segment {start_id}..{end_id} has end before start")
-    return {"episode": a.episode, "start": start, "end": end,
-            "start_beat": start_id, "end_beat": end_id,
-            "start_ts": fmt(start), "end_ts": fmt(end)}
+    return {
+        "episode": a.episode,
+        "start": start,
+        "end": end,
+        "start_beat": start_id,
+        "end_beat": end_id,
+        "start_ts": fmt(start),
+        "end_ts": fmt(end),
+    }
 
 
 def segment_beats(episodes_by_num, seg, include_camera=True):
     ep = episodes_by_num[seg["episode"]]
-    return [b for b in ep.beats if b.start >= seg["start"] - EPS and b.end <= seg["end"] + EPS
-            and (include_camera or b.kind != "CAMERA")]
+    return [
+        b
+        for b in ep.beats
+        if b.start >= seg["start"] - EPS
+        and b.end <= seg["end"] + EPS
+        and (include_camera or b.kind != "CAMERA")
+    ]
 
 
 def duration(segments):
@@ -73,7 +93,9 @@ def check_promo(episodes_by_num, lookup, promo):
         problems.append("hook beat missing")
     else:
         first = segs[0]
-        if hook.episode != first["episode"] or not (first["start"] - EPS <= hook.start <= first["start"] + HOOK_WINDOW):
+        if hook.episode != first["episode"] or not (
+            first["start"] - EPS <= hook.start <= first["start"] + HOOK_WINDOW
+        ):
             problems.append(f"hook not in first {HOOK_WINDOW:.0f}s")
     cliff = lookup.get(promo.get("cliffhanger_beat", ""))
     if cliff is None:
@@ -84,7 +106,7 @@ def check_promo(episodes_by_num, lookup, promo):
             problems.append("cliffhanger not in last segment")
         elif last["end"] - cliff.end > 6:
             problems.append("clip runs >6s past the cliffhanger")
-    for a, b in zip(segs, segs[1:]):
+    for a, b in itertools.pairwise(segs):
         if a["episode"] == b["episode"] and b["start"] < a["end"] - EPS:
             problems.append("segments overlap")
     return problems

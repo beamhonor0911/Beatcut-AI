@@ -6,6 +6,7 @@ because ad platforms reward testing several angles and single ads go stale fast.
 
 All business assumptions live in CONFIG so they can be argued with and changed in one place.
 """
+
 from collections import Counter
 
 CONFIG = {
@@ -16,23 +17,30 @@ CONFIG = {
     # reaches the payoff before the paywall; a promo from episode 45 makes them pay through 44 episodes.
     "free_episodes": 10,
     "spoiler_penalty": {"low": 0.0, "medium": 0.5, "high": 1.5},
-    "resolved_penalty": 2.0,       # tension resolved inside the clip kills the urge to click
-    "skip_penalty": 1.0,           # blind judge would scroll past
-    "launch_batch_size": 6,        # ads to test in launch week
-    "max_per_angle": 2,            # variety: no more than 2 ads selling the same story angle
+    "resolved_penalty": 2.0,  # tension resolved inside the clip kills the urge to click
+    "skip_penalty": 1.0,  # blind judge would scroll past
+    "launch_batch_size": 6,  # ads to test in launch week
+    "max_per_angle": 2,  # variety: no more than 2 ads selling the same story angle
     "max_per_episode": 1,
     # Effort assumptions for the editor-time estimate (labelled as assumptions in the brief)
-    "manual_minutes_per_runtime_minute": 2.0,   # watch + scrub + log timestamps
-    "review_minutes_per_promo": 2.0,            # editor checks one suggested clip
+    "manual_minutes_per_runtime_minute": 2.0,  # watch + scrub + log timestamps
+    "review_minutes_per_promo": 2.0,  # editor checks one suggested clip
     # Optional prices (USD per 1M tokens) for the cost line; 0 = free tier
     "price_in_per_m": 0.0,
     "price_out_per_m": 0.0,
 }
 
-ANGLES = ["betrayal & humiliation", "revenge & comeback", "danger & violence", "secret & reveal",
-          "romance & desire", "family cruelty", "mystery & threat"]
+ANGLES = [
+    "betrayal & humiliation",
+    "revenge & comeback",
+    "danger & violence",
+    "secret & reveal",
+    "romance & desire",
+    "family cruelty",
+    "mystery & threat",
+]
 
-ANGLE_WORDS = {   # fallback when the LLM judge is unavailable
+ANGLE_WORDS = {  # fallback when the LLM judge is unavailable
     "betrayal & humiliation": r"cannot marry|abandon|humiliat|jilt|betray|beneath|plain|shame|disown|cast",
     "revenge & comeback": r"dignity|regret|you will pay|never again|how dare|stand tall|ashamed",
     "danger & violence": r"strike|punch|blood|knife|sword|fire|flame|guard|collaps|iron|burn|attack",
@@ -125,54 +133,86 @@ def effort_and_cost(episodes, llm_stats, est_tokens, batch_size=None):
     tout = llm_stats.get("out_tokens") or est_tokens["out"]
     cost = tin / 1e6 * CONFIG["price_in_per_m"] + tout / 1e6 * CONFIG["price_out_per_m"]
     n_eps = max(1, len(episodes))
-    return {"show_runtime_min": round(runtime_min, 1), "manual_editor_min": round(manual),
-            "tokens_in_per_episode": int(tin / n_eps), "tokens_out_per_episode": int(tout / n_eps),
-            "tool_review_min": round(review), "tokens_in": int(tin), "tokens_out": int(tout),
-            "tokens_measured": bool(llm_stats.get("in_tokens")), "cost_usd": round(cost, 3)}
+    return {
+        "show_runtime_min": round(runtime_min, 1),
+        "manual_editor_min": round(manual),
+        "tokens_in_per_episode": int(tin / n_eps),
+        "tokens_out_per_episode": int(tout / n_eps),
+        "tool_review_min": round(review),
+        "tokens_in": int(tin),
+        "tokens_out": int(tout),
+        "tokens_measured": bool(llm_stats.get("in_tokens")),
+        "cost_usd": round(cost, 3),
+    }
 
 
 def editor_brief(show, model_name, batch, ranked, rejected, summary, effort):
     def segs(p):
         return " + ".join(f"Ep{s['episode']} {s['start_ts']}-{s['end_ts']}" for s in p["segments"])
 
-    L = [f"# Promo brief: {show}", "",
-         f"Model: {model_name}. Episodes: {summary['episodes']}. Promos found: {len(ranked)} "
-         f"(after {summary['failed_checks']} failed rule checks and {summary['duplicates_dropped']} duplicates removed).", "",
-         "## Launch batch (post these first)", "",
-         "Picked for the highest business score, with variety: at most "
-         f"{CONFIG['max_per_angle']} ads per story angle and {CONFIG['max_per_episode']} per episode, "
-         "so launch week tests different angles instead of six versions of one scene.", "",
-         "| # | Clip | Sec | Angle | Ad angle | Hook | Cliffhanger | Score |",
-         "|---|---|---|---|---|---|---|---|"]
+    L = [
+        f"# Promo brief: {show}",
+        "",
+        f"Model: {model_name}. Episodes: {summary['episodes']}. Promos found: {len(ranked)} "
+        f"(after {summary['failed_checks']} failed rule checks and "
+        f"{summary['duplicates_dropped']} duplicates removed).",
+        "",
+        "## Launch batch (post these first)",
+        "",
+        "Picked for the highest business score, with variety: at most "
+        f"{CONFIG['max_per_angle']} ads per story angle and {CONFIG['max_per_episode']} per episode, "
+        "so launch week tests different angles instead of six versions of one scene.",
+        "",
+        "| # | Clip | Sec | Angle | Ad angle | Hook | Cliffhanger | Score |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for i, p in enumerate(batch, 1):
         j = p.get("judge", {})
-        L.append(f"| {i} | {segs(p)} | {p['duration']:.0f} | {angle_of(p)} | {j.get('ad_angle', '')} | "
-                 f"{p.get('hook', '')} | {p.get('cliffhanger', '')} | {p['score']} |")
+        L.append(
+            f"| {i} | {segs(p)} | {p['duration']:.0f} | {angle_of(p)} | {j.get('ad_angle', '')} | "
+            f"{p.get('hook', '')} | {p.get('cliffhanger', '')} | {p['score']} |"
+        )
     L += ["", "## Why each one", ""]
     for i, p in enumerate(batch, 1):
         flags = needs_human_check(p)
-        L.append(f"{i}. **{segs(p)}**: {p.get('why', '')} "
-                 f"({p.get('post_reason', '')})" + (f" Check: {'; '.join(flags)}." if flags else ""))
+        L.append(
+            f"{i}. **{segs(p)}**: {p.get('why', '')} "
+            f"({p.get('post_reason', '')})" + (f" Check: {'; '.join(flags)}." if flags else "")
+        )
     backups = [p for p in ranked if p not in batch][:6]
     L += ["", "## Backups (swap in when an ad goes stale)", ""]
     for p in backups:
         L.append(f"- {segs(p)} ({p['duration']:.0f}s, {angle_of(p)}): {p.get('hook', '')}")
     covered = {s["episode"] for p in ranked for s in p["segments"]}
     missing = [e for e in range(1, summary["episodes"] + 1) if e not in covered]
-    L += ["", "## Where the tool is weak on this show", "",
-          f"- {len(rejected)} proposals failed the rule checks (see rejected_and_duplicates.json).",
-          f"- Episodes with no usable promo: {', '.join(map(str, missing)) or 'none'}.",
-          f"- Promos needing a human check: {sum(bool(needs_human_check(p)) for p in ranked)} of {len(ranked)}.",
-          "", "## Effort and cost", "",
-          f"- Show runtime: {effort['show_runtime_min']} min. Manual promo hunt (assumed "
-          f"{CONFIG['manual_minutes_per_runtime_minute']:.0f} min per runtime minute): about {effort['manual_editor_min']} min.",
-          f"- With this tool: about {effort['tool_review_min']} min to review the launch batch "
-          f"({len(batch)} promos at {CONFIG['review_minutes_per_promo']:.0f} min each).",
-          f"- Model tokens: {effort['tokens_in']:,} in / {effort['tokens_out']:,} out "
-          f"({'measured' if effort['tokens_measured'] else 'estimated'}). "
-          + (f"Cost: ${effort['cost_usd']}." if effort['cost_usd'] else "Cost: free tier (set prices in CONFIG to estimate paid cost)."),
-          f"- Per episode: about {effort['tokens_in_per_episode']:,} tokens in / {effort['tokens_out_per_episode']:,} out, "
-          f"so a 50-episode show needs about {effort['tokens_in_per_episode'] * 50:,} in / "
-          f"{effort['tokens_out_per_episode'] * 50:,} out.",
-          "", "All assumptions (weights, free episodes, effort) are in promo_finder/business.py CONFIG."]
+    L += [
+        "",
+        "## Where the tool is weak on this show",
+        "",
+        f"- {len(rejected)} proposals failed the rule checks (see rejected_and_duplicates.json).",
+        f"- Episodes with no usable promo: {', '.join(map(str, missing)) or 'none'}.",
+        f"- Promos needing a human check: "
+        f"{sum(bool(needs_human_check(p)) for p in ranked)} of {len(ranked)}.",
+        "",
+        "## Effort and cost",
+        "",
+        f"- Show runtime: {effort['show_runtime_min']} min. Manual promo hunt (assumed "
+        f"{CONFIG['manual_minutes_per_runtime_minute']:.0f} min per runtime minute): "
+        f"about {effort['manual_editor_min']} min.",
+        f"- With this tool: about {effort['tool_review_min']} min to review the launch batch "
+        f"({len(batch)} promos at {CONFIG['review_minutes_per_promo']:.0f} min each).",
+        f"- Model tokens: {effort['tokens_in']:,} in / {effort['tokens_out']:,} out "
+        f"({'measured' if effort['tokens_measured'] else 'estimated'}). "
+        + (
+            f"Cost: ${effort['cost_usd']}."
+            if effort["cost_usd"]
+            else "Cost: free tier (set prices in CONFIG to estimate paid cost)."
+        ),
+        f"- Per episode: about {effort['tokens_in_per_episode']:,} tokens in / "
+        f"{effort['tokens_out_per_episode']:,} out, "
+        f"so a 50-episode show needs about {effort['tokens_in_per_episode'] * 50:,} in / "
+        f"{effort['tokens_out_per_episode'] * 50:,} out.",
+        "",
+        "All assumptions (weights, free episodes, effort) are in promo_finder/business.py CONFIG.",
+    ]
     return "\n".join(L)
