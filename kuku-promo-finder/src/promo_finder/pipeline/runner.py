@@ -63,19 +63,11 @@ def _build_validated(
     built_segs: list[dict[str, Any]] = []
     problems: list[str] = []
     for ref in proposed.segments:
-        s_beat = lookup.get(ref.start_beat)
-        e_beat = lookup.get(ref.end_beat)
-        if s_beat is None:
-            problems.append(f"unknown beat ID {ref.start_beat!r}")
+        try:
+            seg = make_segment(eps_by_num, lookup, ref.start_beat, ref.end_beat)
+        except Exception as exc:
+            problems.append(str(exc))
             continue
-        if e_beat is None:
-            problems.append(f"unknown beat ID {ref.end_beat!r}")
-            continue
-        if s_beat.episode != e_beat.episode:
-            problems.append(f"segment crosses episodes ({ref.start_beat}..{ref.end_beat})")
-            continue
-        ep = eps_by_num[s_beat.episode]
-        seg = make_segment(s_beat, e_beat, ep)
         built_segs.append(seg)
 
     if problems or not built_segs:
@@ -90,7 +82,7 @@ def _build_validated(
         "why": proposed.why,
         "duration": round(duration(built_segs), 2),
     }
-    check_errs = list(check_promo(promo, lookup, eps_by_num))
+    check_errs = list(check_promo(eps_by_num, lookup, promo))
     return promo, check_errs
 
 
@@ -175,8 +167,8 @@ def run_pipeline(
                 t_propose.add_response(resp)
                 if budget is not None and not resp.cached:
                     budget.record(resp.usage.input_tokens + resp.usage.output_tokens)
-                for p in out.promos:
-                    raw_proposals.append((p, ep))
+                for prop_item in out.promos:
+                    raw_proposals.append((prop_item, ep))
             except (StructuredOutputError, AllProvidersFailedError) as exc:
                 t_propose.failures += 1
                 warnings.append(f"Propose fallback on Ep {ep.number}: {exc}")
@@ -374,7 +366,7 @@ def run_pipeline(
 
     # Rank + launch batch
     for p in valid_promos:
-        sc, _ = business_score(p)
+        sc, _ = business_score(p, len(eps))
         p["score"] = sc
     valid_promos.sort(key=lambda x: x["score"], reverse=True)
     launch_batch = select_launch_batch(valid_promos)
