@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import MutableMapping
 from contextvars import ContextVar
 from typing import Any
 
@@ -13,7 +14,9 @@ run_id_var: ContextVar[str] = ContextVar("run_id", default="")
 _SENSITIVE_SUBSTRINGS = ("key", "token", "authorization", "password", "secret")
 
 
-def _drop_secrets(_logger: Any, _method: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+def _drop_secrets(
+    _logger: Any, _method: str, event_dict: MutableMapping[str, Any]
+) -> MutableMapping[str, Any]:
     for k in list(event_dict.keys()):
         low = k.lower()
         if any(s in low for s in _SENSITIVE_SUBSTRINGS) and low not in (
@@ -25,7 +28,9 @@ def _drop_secrets(_logger: Any, _method: str, event_dict: dict[str, Any]) -> dic
     return event_dict
 
 
-def _inject_run_id(_logger: Any, _method: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+def _inject_run_id(
+    _logger: Any, _method: str, event_dict: MutableMapping[str, Any]
+) -> MutableMapping[str, Any]:
     rid = run_id_var.get()
     if rid and "run_id" not in event_dict:
         event_dict["run_id"] = rid
