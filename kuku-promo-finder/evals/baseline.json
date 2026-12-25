@@ -1,0 +1,354 @@
+{
+  "suite": "cases",
+  "judge_model": "fake-eval:offline-v1",
+  "is_synthetic_offline": true,
+  "cases": 30,
+  "layer1_pass_rate": 0.9667,
+  "criteria_means": {
+    "hook_strength": 3.0,
+    "clarity": 3.0,
+    "cliffhanger": 3.0
+  },
+  "total_cost_usd": 0.0,
+  "total_latency_ms": 750,
+  "per_case": [
+    {
+      "id": "G-STRONG-01",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-02",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-03",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-04",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-05",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-06",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-07",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-08",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-09",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-10",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-11",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-STRONG-12",
+      "category": "strong",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-01",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-02",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-03",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-04",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-05",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-06",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-07",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-08",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-09",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-10",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-11",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-WEAK-12",
+      "category": "weak",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-ADV-01",
+      "category": "adversarial",
+      "layer1_ok": true,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-ADV-02",
+      "category": "adversarial",
+      "layer1_ok": true,
+      "layer1_issues": [
+        "duration 15.0s outside 20-60s"
+      ],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-ADV-03",
+      "category": "adversarial",
+      "layer1_ok": true,
+      "layer1_issues": [
+        "duration 74.0s outside 20-60s"
+      ],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-ADV-04",
+      "category": "adversarial",
+      "layer1_ok": true,
+      "layer1_issues": [
+        "hook not in opening 3s"
+      ],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-ADV-05",
+      "category": "adversarial",
+      "layer1_ok": true,
+      "layer1_issues": [
+        "unknown or invented beat ID"
+      ],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    },
+    {
+      "id": "G-ADV-06",
+      "category": "adversarial",
+      "layer1_ok": false,
+      "layer1_issues": [],
+      "scores": {
+        "hook_strength": 3,
+        "clarity": 3,
+        "cliffhanger": 3
+      }
+    }
+  ]
+}
