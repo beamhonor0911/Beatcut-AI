@@ -1234,7 +1234,7 @@ def sidebar_brand_html():
 
 
 # ── Sidebar User Profile ──────────────────────────────────────────────────────
-def sidebar_profile_html(user_name="Anshumaan", role="Lead Creative Editor"):
+def sidebar_profile_html(user_name="Anshumaan Sharma", role="Lead Creative Editor"):
     initials = "".join([part[0].upper() for part in user_name.split()[:2]]) if " " in user_name else user_name[:2].upper()
     return (
         f'<div class="pf-sidebar-profile">'

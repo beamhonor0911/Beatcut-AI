@@ -232,9 +232,9 @@ def main() -> None:
         # User Profile Section at Bottom
         st.markdown(
             f'<div class="pf-sidebar-profile">'
-            f'  <div class="pf-user-avatar">AN</div>'
+            f'  <div class="pf-user-avatar">AS</div>'
             f'  <div class="pf-user-meta">'
-            f'    <div class="pf-user-name">Anshumaan</div>'
+            f'    <div class="pf-user-name">Anshumaan Sharma</div>'
             f'    <div class="pf-user-role">Lead Creative Editor</div>'
             f'  </div>'
             f'</div>',
