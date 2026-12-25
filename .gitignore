@@ -1,0 +1,16 @@
+﻿outputs/
+**/outputs/
+data/
+**/data/
+!kuku-promo-finder/samples/
+.llm_cache/
+**/.llm_cache/
+*.zip
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+.env
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
