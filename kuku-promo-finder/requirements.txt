@@ -75,7 +75,7 @@ pillow==13.0.0
     # via streamlit
 protobuf==7.37.1
     # via streamlit
-pyarrow==26.0.1
+pyarrow==27.0.0
     # via streamlit
 pydantic==2.14.4
     # via
