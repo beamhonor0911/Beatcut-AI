@@ -8,12 +8,13 @@ Find promos in a microdrama.
 import argparse, csv, json, time, zipfile, tempfile
 from pathlib import Path
 
-from promo_finder.parser import parse_show, beat_lookup, fmt
-from promo_finder import pipeline, business
+from promo_finder.ingest.parser import parse_show, beat_lookup, fmt
+from promo_finder.pipeline import ranking as business
+from promo_finder.pipeline import stages as pipeline
 
 
 def load_input(path):
-    from promo_finder.parser import find_episode_folder
+    from promo_finder.ingest.parser import find_episode_folder
     p = Path(path)
     if p.suffix.lower() == ".zip":
         tmp = Path(tempfile.mkdtemp())
@@ -54,7 +55,7 @@ def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, pro
 
     llm = None
     if model != "rules":
-        from promo_finder.llm import LLM
+        from promo_finder.llm.client import LLM
         llm = LLM(model, model=model_name or None, api_key=api_key, cache_only=cache_only,
                   cache_dir=cache_dir, base_url=base_url or None)
         if cache_only:
@@ -148,7 +149,7 @@ def run(input_path, model="rules", episodes=None, out_dir=None, stitch=True, pro
         "valid": len(valid), "failed_checks": len(rejected), "duplicates_dropped": len(dropped),
         "ranked": len(ranked), "llm_stats": llm.stats if llm else {}, "step_log": log,
     }
-    from promo_finder.parser import compact_transcript
+    from promo_finder.ingest.parser import compact_transcript
     est_in = sum(len(compact_transcript(e)) for e in eps) / 4 * 1.4 + sum(p["duration"] for p in valid) * 12
     effort = business.effort_and_cost(eps, summary["llm_stats"], {"in": est_in if llm else 0,
                                                                   "out": len(candidates) * 250 if llm else 0},

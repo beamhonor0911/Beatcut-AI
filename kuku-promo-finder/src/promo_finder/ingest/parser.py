@@ -5,8 +5,9 @@ No AI here. The screenplay format is regular, so plain code is faster,
 free, and never invents anything. Every later step refers to beats by
 their ID (e.g. "E07-B034"), and only this module knows the real timestamps.
 """
+
 import re
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from pathlib import Path
 
 TIME_RE = re.compile(r"Start:\s*\(([\d:.]+)\)\s*\|\s*End:\s*\(([\d:.]+)\)", re.I)
@@ -31,10 +32,10 @@ def fmt(secs: float) -> str:
 
 @dataclass
 class Beat:
-    id: str            # "E07-B034"
+    id: str  # "E07-B034"
     episode: int
     index: int
-    kind: str          # CAMERA | ACTION | SOUND | DIALOGUE
+    kind: str  # CAMERA | ACTION | SOUND | DIALOGUE
     start: float
     end: float
     text: str
@@ -78,8 +79,12 @@ def parse_episode(path: Path) -> Episode:
     ep_num = int(ep_match.group(1)) if ep_match else int(re.search(r"(\d+)", path.name).group(1))
     logline = re.search(r"EPISODE LOGLINE:\s*(.*)", text, re.I)
     continuity = re.search(r"CONTINUITY NOTES:\s*(.*)", text, re.I)
-    ep = Episode(ep_num, logline.group(1).strip() if logline else "",
-                 continuity.group(1).strip() if continuity else "", file=path.name)
+    ep = Episode(
+        ep_num,
+        logline.group(1).strip() if logline else "",
+        continuity.group(1).strip() if continuity else "",
+        file=path.name,
+    )
 
     scene = 0
     i = 0
@@ -98,11 +103,20 @@ def parse_episode(path: Path) -> Episode:
                     body.append(lines[j].strip())
                     j += 1
                 idx = len(ep.beats) + 1
-                ep.beats.append(Beat(
-                    id=f"E{ep_num:02d}-B{idx:03d}", episode=ep_num, index=idx, kind=kind,
-                    start=to_seconds(t.group(1)), end=to_seconds(t.group(2)),
-                    text=" ".join(body).strip().strip('"'), speaker=speaker,
-                    emotion=emotion, scene=scene))
+                ep.beats.append(
+                    Beat(
+                        id=f"E{ep_num:02d}-B{idx:03d}",
+                        episode=ep_num,
+                        index=idx,
+                        kind=kind,
+                        start=to_seconds(t.group(1)),
+                        end=to_seconds(t.group(2)),
+                        text=" ".join(body).strip().strip('"'),
+                        speaker=speaker,
+                        emotion=emotion,
+                        scene=scene,
+                    )
+                )
                 i = j
                 continue
         i += 1
@@ -137,7 +151,7 @@ def beat_lookup(episodes) -> dict:
 def compact_transcript(ep: Episode, include_camera=True, beats=None) -> str:
     """One beat per line, with ID and time, for LLM prompts. Keeps tokens low."""
     out = []
-    for b in (beats if beats is not None else ep.beats):
+    for b in beats if beats is not None else ep.beats:
         if b.kind == "CAMERA" and not include_camera:
             continue
         t = f"[{fmt(b.start)}-{fmt(b.end)}]"
@@ -150,7 +164,8 @@ def compact_transcript(ep: Episode, include_camera=True, beats=None) -> str:
 
 
 if __name__ == "__main__":
-    import sys, json
+    import sys
+
     eps = parse_show(sys.argv[1])
     for e in eps:
         kinds = {}

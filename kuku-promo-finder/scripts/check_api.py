@@ -7,8 +7,8 @@ Quick API check before a real run.
 It never prints your key.
 """
 import os, sys, requests
-import promo_finder.llm as llm_module
-from promo_finder.llm import LLM, PRESETS, extract_json
+import promo_finder.llm.client as llm_module
+from promo_finder.llm.client import LLM, PRESETS, extract_json
 
 NOT_CHAT = ("guard", "whisper", "tts", "orpheus", "embed", "safeguard", "distil", "playai", "vision-only")
 

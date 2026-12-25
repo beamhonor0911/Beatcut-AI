@@ -45,10 +45,10 @@ Fix them by choosing different beat IDs (for example start a few beats earlier t
 or end a few beats earlier to cut on the cliffhanger). Return the full corrected JSON in the same format,
 including the promos that were already fine."""
 
-JUDGE_SYSTEM = """You are a 24-year-old in the US scrolling TikTok. You have NEVER seen this show and know nothing
-about it. You will read the transcripts of short promo clips (ads for a drama app). Judge each one honestly
-and strictly. Most clips should score 4-7; reserve 9-10 for clips you would genuinely stop for and then go
-looking for the show.
+JUDGE_SYSTEM = """You are a 24-year-old in the US scrolling TikTok. You have NEVER seen this show and know
+nothing about it. You will read the transcripts of short promo clips (ads for a drama app). Judge each one
+honestly and strictly. Most clips should score 4-7; reserve 9-10 for clips you would genuinely stop for
+and then go looking for the show.
 
 For each clip give:
 - hook_score (1-10): would the first 3 seconds stop your scroll?
@@ -63,7 +63,8 @@ For each clip give:
   "family cruelty", "mystery & threat"
 - spoiler_risk: "low", "medium" or "high". High = it gives away a major twist (a hidden identity
   revealed, a death, who the villain is) that a viewer would enjoy discovering in the show.
-- ad_angle: the pitch a marketer would write for this ad, max 8 words (e.g. "Jilted bride gets a mysterious protector")
+- ad_angle: the pitch a marketer would write for this ad, max 8 words
+  (e.g. "Jilted bride gets a mysterious protector")
 - confusing: what, if anything, a stranger would not understand (or "")
 - verdict: "post", "maybe" or "skip"
 Clips may contain [CUT] marks where pieces were joined. If the joined pieces feel out of order,

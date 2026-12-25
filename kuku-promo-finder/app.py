@@ -16,9 +16,9 @@ import pandas as pd
 import streamlit as st
 
 from run import run
-from promo_finder.parser import parse_show
-from promo_finder.llm import PRESETS
-from promo_finder import business
+from promo_finder.ingest.parser import parse_show
+from promo_finder.llm.client import PRESETS
+from promo_finder.pipeline import ranking as business
 import importlib
 import ui_parts as ui
 importlib.reload(ui)
