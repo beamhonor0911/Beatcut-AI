@@ -1,0 +1,45 @@
+EPISODE NUMBER: Episode 2
+EPISODE LOGLINE: Cornered in the stairwell, Maya gets an encrypted voicemail from Devon Cole proving the vault footage was wiped.
+CONTINUITY NOTES: Synthetic invented microdrama for public testing and offline demo.
+
+SCENE 1 — INT. TOWER STAIRWELL — NIGHT
+
+**ACTION:**
+Start: (00:00.00) | End: (00:02.60)
+Two black-suited guards slam the steel stairwell door shut, blocking Maya's exit.
+
+**NADIA (Smooth, Cold):**
+Start: (00:02.60) | End: (00:07.80)
+"Hand over the brass key and the board forgets you ever walked into this building."
+
+**MAYA (Defiant):**
+Start: (00:07.80) | End: (00:13.10)
+"You wiped the lobby cameras ten minutes before the gala started. Why are you so scared of an empty room?"
+
+**SOUND FX:**
+Start: (00:13.10) | End: (00:15.20)
+Maya's burner phone buzzes harshly inside her palm.
+
+**DEVON (Breathless, Voiceover):**
+Start: (00:15.20) | End: (00:22.40)
+"Maya, run! I saved the backup drive from Floor Forty before they purged the server room!"
+
+**CAMERA:**
+Start: (00:22.40) | End: (00:25.00)
+Close-up on Nadia's eyes narrowing as she hears the tinny voice leak from the speaker.
+
+**NADIA (Sharp):**
+Start: (00:25.00) | End: (00:29.50)
+"Take her phone. Now."
+
+**ACTION:**
+Start: (00:29.50) | End: (00:33.20)
+Maya drops the phone down the concrete stairwell gap and kicks the fire alarm lever.
+
+**DEVON (Urgent, Echoing):**
+Start: (00:33.20) | End: (00:39.40)
+"Don't trust Elena! The signature wasn't forged — check who owns the shell company in Zurich!"
+
+**SOUND FX:**
+Start: (00:39.40) | End: (00:42.50)
+Piercing fire strobe alarm erupts as sprinklers hiss awake above them.

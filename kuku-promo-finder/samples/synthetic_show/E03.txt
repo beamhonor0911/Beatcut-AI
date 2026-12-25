@@ -1,0 +1,45 @@
+EPISODE NUMBER: Episode 3
+EPISODE LOGLINE: At a rain-soaked train platform, Devon hands Maya the encrypted drive—just as a black sedan pins them in.
+CONTINUITY NOTES: Synthetic invented microdrama for public testing and offline demo.
+
+SCENE 1 — EXT. HARBOR STATION PLATFORM — NIGHT
+
+**SOUND FX:**
+Start: (00:00.00) | End: (00:02.40)
+Tires screech violently across wet asphalt right behind the glass shelter.
+
+**DEVON (Panicked):**
+Start: (00:02.40) | End: (00:07.60)
+"Take the drive and never go back to Vance Tower. They paid someone inside internal audit."
+
+**MAYA (Urgent):**
+Start: (00:07.60) | End: (00:12.90)
+"Slow down! Who burned the ledger? Tell me the name before the headlights stop!"
+
+**ACTION:**
+Start: (00:12.90) | End: (00:16.20)
+Devon presses a scratched silver USB stick into Maya's glove and shoves her toward the stairs.
+
+**DEVON (Bitter, Resolute):**
+Start: (00:16.20) | End: (00:21.50)
+"It's on the file called Glass Zero. Your father built that ledger to trap them."
+
+**CAMERA:**
+Start: (00:21.50) | End: (00:24.80)
+Extreme close-up on Maya freezing in disbelief as rain streams off her coat.
+
+**MAYA (Stunned, Whispering):**
+Start: (00:24.80) | End: (00:30.60)
+"My father died in a ferry accident twelve years ago. He never worked for Vance."
+
+**ACTION:**
+Start: (00:30.60) | End: (00:34.50)
+The sedan door swings open. A pair of polished oxfords steps into the streetlight glow.
+
+**VICTOR (Calm, Chilling):**
+Start: (00:34.50) | End: (00:40.20)
+"Wait until you hear who pulled him off that ferry, Maya."
+
+**SOUND FX:**
+Start: (00:40.20) | End: (00:43.00)
+Thunder crack and sharp cello cliffhanger cut to black.
