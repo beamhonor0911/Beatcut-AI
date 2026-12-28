@@ -26,7 +26,7 @@ jobs:
       - name: Compare against baseline
         run: uv run python -m promo_finder.eval compare evals/baseline.json evals/reports/latest.json
       - name: Upload eval report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eval-report
           path: kuku-promo-finder/evals/reports/latest.json
