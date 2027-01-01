@@ -89,7 +89,7 @@ pydeck==0.9.4
     # via streamlit
 python-dateutil==4.0.0
     # via pandas
-python-dotenv==1.2.4
+python-dotenv==1.2.5
     # via pydantic-settings
 python-multipart==0.0.37
     # via streamlit
